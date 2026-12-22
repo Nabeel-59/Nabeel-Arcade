@@ -113,14 +113,14 @@ function setTab(t) {
   if (location.hash !== h) history.pushState(null, '', h);
   render(true);
 }
-document.addEventListener('click', e => {
+document.addEventListener('change', e => {\n  const t=e.target; if(t.id!=='themeChoice'&&t.id!=='langChoice')return;\n  const p=getPrefs();p[t.id==='themeChoice'?'theme':'lang']=t.value;localStorage.setItem('na-prefs',JSON.stringify(p));applyPrefs();\n  if(t.id==='langChoice')toast(p.lang==='ur'?'اردو منتخب کی گئی':'English selected');\n});\ndocument.addEventListener('click', e => {
   const t = e.target.closest('a[data-t],button,[data-scroll]'); if (!t) return;
   if (t.dataset.t) { e.preventDefault(); setTab(t.dataset.t); }
   else if (t.dataset.scroll) { const el = $(t.dataset.scroll); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   else if (t.dataset.g) openGame(t.dataset.g);
   else if (t.dataset.b) { sel.game = t.dataset.b; render(); }
   else if (t.dataset.d) { sel.diff = t.dataset.d; render(); }
-  else if (t.id === 'rename') openReg('Choose a new nickname.');\n  else if (t.id === 'themeChoice' || t.id === 'langChoice') { const p=getPrefs(); p[t.id==='themeChoice'?'theme':'lang']=t.value; localStorage.setItem('na-prefs',JSON.stringify(p)); applyPrefs(); if(t.id==='langChoice') toast(p.lang==='ur'?'اردو منتخب کی گئی':'English selected'); }\n  else if (t.id === 'logout') { if(confirm('Log off from Nabeel Arcade on this device?')) Arcade.signOut().then(()=>{me=null; $('signin').hidden=false; render(true);}); }\n  else if (t.id === 'deleteAccount') { if(confirm('PERMANENTLY DELETE your Arcade account, scores and achievements? This cannot be undone.')) { const typed=prompt('Type DELETE to confirm permanent deletion:'); if(typed==='DELETE') Arcade.deleteAccount().then(r=>{if(r.ok){me=null;toast('Account permanently deleted.');$('signin').hidden=false;render(true);}else toast(r.error||'Could not delete account.');}); } }
+  else if (t.id === 'rename') openReg('Choose a new nickname.');\n  else if (t.id === 'logout') { if(confirm('Log off from Nabeel Arcade on this device?')) Arcade.signOut().then(()=>{me=null; $('signin').hidden=false; render(true);}); }\n  else if (t.id === 'deleteAccount') { if(confirm('PERMANENTLY DELETE your Arcade account, scores and achievements? This cannot be undone.')) { const typed=prompt('Type DELETE to confirm permanent deletion:'); if(typed==='DELETE') Arcade.deleteAccount().then(r=>{if(r.ok){me=null;toast('Account permanently deleted.');$('signin').hidden=false;render(true);}else toast(r.error||'Could not delete account.');}); } }
   else if (t.id === 'install' && installEvent) { installEvent.prompt(); installEvent = null; $('install').hidden = true; }
 });
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; $('install').hidden = false; });
