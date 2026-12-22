@@ -156,3 +156,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #fff;
   .gwin{width:min(500px,100%);height:min(94vh,900px);border-radius:20px;overflow:hidden;border:1px solid rgba(255,255,255,.18);box-shadow:0 30px 80px rgba(0,0,0,.7)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+/* Profile preferences */
+:root[data-theme="light"]{--bg:#f4f2fb;--panel:#fff;--panel2:#e9e5f5;--line:rgba(20,16,43,.14);--text:#17132b;--dim:#625b7d}
+:root[data-theme="light"] body{background-image:radial-gradient(900px 500px at 85% -10%,rgba(122,92,255,.12),transparent 60%)}
+.settings{margin:24px 0}.settings h2{font-size:22px;margin-bottom:12px}.setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.setting-row select{min-width:140px;background:var(--panel2);color:var(--text);border:1px solid var(--line);padding:10px 12px;border-radius:10px}.setting-actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 10px}.btn.danger{background:#b4233b;color:white;border:0}.btn.alt{background:var(--panel2);color:var(--text)}

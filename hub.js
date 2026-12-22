@@ -1,6 +1,6 @@
 'use strict';
 /* NABEEL ARCADE website: Home, Leaderboard and My profile pages. */
-const APP_VERSION = '6';
+const APP_VERSION = '7';
 const $ = id => document.getElementById(id);
 const GAMES = window.ARCADE_GAMES, DIFFS = ['easy', 'normal', 'hard'], DN = { easy: 'Easy', normal: 'Normal', hard: 'Hard' };
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -14,11 +14,11 @@ function toast(msg, cls) {
   setTimeout(() => d.remove(), 3600);
 }
 const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' days ago'; };
-const initial = n => esc((n || '?').trim().charAt(0).toUpperCase());
+const initial = n => esc((n || '?').trim().charAt(0).toUpperCase());\nfunction getPrefs(){try{return Object.assign({theme:'dark',lang:'en'},JSON.parse(localStorage.getItem('na-prefs')||'{}'));}catch(e){return{theme:'dark',lang:'en'};}}\nfunction applyPrefs(){const p=getPrefs();document.documentElement.dataset.theme=p.theme;document.documentElement.lang=p.lang;}\napplyPrefs();
 async function paintChip() {
   const n = await Arcade.pendingCount(), on = navigator.onLine, c = $('chip');
   c.classList.toggle('off', !on); c.classList.toggle('wait', n > 0 && Arcade.hasApi());
-  c.querySelector('b').textContent = !Arcade.hasApi() ? 'Saved on this device' : n ? n + ' syncing' + (on ? '' : ' (offline)') : on ? 'Synced' : 'Offline';
+  c.querySelector('b').textContent = on ? 'Online' : 'Offline';
   $('userPill').hidden = !me; if (me) { $('userAv').textContent = (me.nick || '?').charAt(0).toUpperCase(); $('userName').textContent = me.nick; }
 }
 const bestChips = (ov, pd, g) => DIFFS.map(d => {
@@ -92,10 +92,10 @@ async function viewMe() {
     const r = pd && pd.bests.find(x => x.game_id === g.id && x.difficulty === d);
     rowsB.push('<tr><td>' + esc(g.title) + '</td><td>' + DN[d] + '</td><td><b>' + b + '</b></td><td>' + (r && r.pos && r.best === b ? '#' + r.pos : '-') + '</td></tr>');
   }
-  const status = !ov.hasApi ? 'The server is not set up: scores are saved on this device only.' : ov.pending ? ov.pending + ' play' + (ov.pending > 1 ? 's' : '') + ' will upload by themselves' + (navigator.onLine ? ' in a moment.' : ' when you are online.') : 'All your plays are uploaded' + (ov.lastSync ? ' (' + ago(ov.lastSync) + ').' : '.');
+  const status = navigator.onLine ? 'Online' : 'Offline';
   h += '<div class="two"><section class="panel"><h3>My best scores</h3>' + (rowsB.length ? '<table class="tbl"><tr><th>GAME</th><th>LEVEL</th><th>BEST</th><th>RANK</th></tr>' + rowsB.join('') + '</table>' : '<p class="note">Play a game to see your scores here.</p>') + '</section>' +
-    '<section class="panel"><h3>Sync</h3><div class="sync' + (ov.pending ? ' wait' : '') + '"><i></i><span>' + status + '</span></div><p class="note" style="text-align:left">You never need to press anything. Plays upload automatically in the background.</p></section></div>';
-  h += '<div class="sec"><h2>Achievements</h2></div><div class="grid">' + cat.map(a => '<div class="ach' + (have[a.achievement_id] ? ' on' : '') + '"><span class="i">' + esc(a.icon) + '</span><b>' + esc(a.title) + '</b><small>' + esc(a.description) + '</small></div>').join('') + '</div>';
+    '<section class="panel"><h3>Connection</h3><div class="sync' + (navigator.onLine ? '' : ' wait') + '"><i></i><span>' + status + '</span></div><p class="note" style="text-align:left">' + (navigator.onLine ? 'Internet connection is available.' : 'No internet connection. Your new plays stay saved on this device and upload when you reconnect.') + (ov.pending ? ' Pending plays: ' + ov.pending + '.' : '') + '</p></section></div>';
+  const prefs = getPrefs();\n  h += '<section class="panel settings"><h2>Profile settings</h2><div class="setting-row"><label for="themeChoice">Theme</label><select id="themeChoice"><option value="dark" ' + (prefs.theme==='dark'?'selected':'') + '>Dark</option><option value="light" ' + (prefs.theme==='light'?'selected':'') + '>Light</option></select></div><div class="setting-row"><label for="langChoice">Language</label><select id="langChoice"><option value="en" ' + (prefs.lang==='en'?'selected':'') + '>English</option><option value="ur" ' + (prefs.lang==='ur'?'selected':'') + '>اردو</option></select></div><div class="setting-actions"><button class="btn alt" id="logout">Log off</button><button class="btn danger" id="deleteAccount">Permanently delete account</button></div><p class="note">Account deletion permanently removes your Arcade profile, scores and achievements. This cannot be undone.</p></section>';\n  h += '<div class="sec"><h2>Achievements</h2><div class="grid">' + cat.map(a => '<div class="ach' + (have[a.achievement_id] ? ' on' : '') + '"><span class="i">' + esc(a.icon) + '</span><b>' + esc(a.title) + '</b><small>' + esc(a.description) + '</small></div>').join('') + '</div>';
   return h;
 }
 
@@ -113,14 +113,14 @@ function setTab(t) {
   if (location.hash !== h) history.pushState(null, '', h);
   render(true);
 }
-document.addEventListener('click', e => {
+document.addEventListener('change', e => {\n  const t=e.target; if(t.id!=='themeChoice'&&t.id!=='langChoice')return;\n  const p=getPrefs();p[t.id==='themeChoice'?'theme':'lang']=t.value;localStorage.setItem('na-prefs',JSON.stringify(p));applyPrefs();\n  if(t.id==='langChoice')toast(p.lang==='ur'?'اردو منتخب کی گئی':'English selected');\n});\ndocument.addEventListener('click', e => {
   const t = e.target.closest('a[data-t],button,[data-scroll]'); if (!t) return;
   if (t.dataset.t) { e.preventDefault(); setTab(t.dataset.t); }
   else if (t.dataset.scroll) { const el = $(t.dataset.scroll); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   else if (t.dataset.g) openGame(t.dataset.g);
   else if (t.dataset.b) { sel.game = t.dataset.b; render(); }
   else if (t.dataset.d) { sel.diff = t.dataset.d; render(); }
-  else if (t.id === 'rename') openReg('Choose a new nickname.');
+  else if (t.id === 'rename') openReg('Choose a new nickname.');\n  else if (t.id === 'logout') { if(confirm('Log off from Nabeel Arcade on this device?')) Arcade.signOut().then(()=>{me=null; $('signin').hidden=false; render(true);}); }\n  else if (t.id === 'deleteAccount') { if(confirm('PERMANENTLY DELETE your Arcade account, scores and achievements? This cannot be undone.')) { const typed=prompt('Type DELETE to confirm permanent deletion:'); if(typed==='DELETE') Arcade.deleteAccount().then(r=>{if(r.ok){me=null;toast('Account permanently deleted.');$('signin').hidden=false;render(true);}else toast(r.error||'Could not delete account.');}); } }
   else if (t.id === 'install' && installEvent) { installEvent.prompt(); installEvent = null; $('install').hidden = true; }
 });
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; $('install').hidden = false; });
