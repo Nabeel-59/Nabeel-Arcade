@@ -1,6 +1,6 @@
 'use strict';
 /* NABEEL ARCADE website: Home, Leaderboard and My profile pages. */
-const APP_VERSION = '5';
+const APP_VERSION = '6';
 const $ = id => document.getElementById(id);
 const GAMES = window.ARCADE_GAMES, DIFFS = ['easy', 'normal', 'hard'], DN = { easy: 'Easy', normal: 'Normal', hard: 'Hard' };
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -48,7 +48,7 @@ async function viewHome() {
     '<section class="panel"><h3>Your stats</h3><div class="mini"><div><b>' + (pts ? pts.total : '-') + '</b><small>POINTS</small></div><div><b>' + (pts ? '#' + pts.pos : '-') + '</b><small>RANK</small></div><div><b>' + done + '/' + total + '</b><small>BADGES</small></div></div>' +
     '<div class="progress"><i style="width:' + Math.round(100 * done / Math.max(1, total)) + '%"></i></div><a class="more" href="#/me" data-t="me">View my profile</a></section>' +
     '<section class="panel"><h3>Top players</h3>' + (!Arcade.hasApi() ? '<p class="note">The online leaderboard is not switched on yet.</p>' : rows.length ? rows.slice(0, 5).map(rowHtml).join('') : '<p class="note">' + (top && top.failed ? 'The server is not answering right now.' : 'No scores yet. Be the first!') + '</p>') + '<a class="more" href="#/ranks" data-t="ranks">Full leaderboard</a></section>' +
-    '<section class="panel"><h3>How it works</h3><ol class="steps"><li>Pick a nickname (no password).</li><li>Play any game and set a score.</li><li>Earn points and badges, climb the board.</li></ol></section>' +
+    '<section class="panel"><h3>How it works</h3><ol class="steps"><li>Sign in with Google once.</li><li>Play any game and set a score.</li><li>Earn points and badges, climb the board.</li></ol></section>' +
     '</aside></div>';
   return h;
 }
@@ -127,11 +127,11 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent 
 addEventListener('appinstalled', () => { $('install').hidden = true; toast('Arcade installed!'); });
 
 /* ---------- registration ---------- */
-function openReg(msg, err) {
+function openReg(msg, err) {\n  $('signin').hidden = true;
   $('regMsg').textContent = msg || 'Pick a nickname. Your friends will see it on the leaderboard.';
   $('regErr').hidden = !err; $('regErr').textContent = err || ''; $('nick').value = me ? me.nick : ''; $('reg').hidden = false; $('nick').focus();
 }
-$('regGo').onclick = async () => {
+$('googleLogin').onclick = async () => { const r = await Arcade.signInWithGoogle(); if (!r.ok) { $('signErr').textContent = r.error; $('signErr').hidden = false; } };\n$('regGo').onclick = async () => {
   const n = $('nick').value.trim(), e = $('regErr');
   if (!/^[A-Za-z0-9_ ]{3,16}$/.test(n)) { e.textContent = 'Use 3 to 16 letters, numbers, spaces or underscores.'; e.hidden = false; return; }
   $('regGo').disabled = true; $('regGo').textContent = 'Checking...';
