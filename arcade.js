@@ -94,12 +94,13 @@ const Arcade = (() => {
     if(rule.type==='score')return Object.keys(st.best).some(k=>{const[g,d]=k.split('|');return(!rule.game||g===rule.game)&&(!rule.difficulty||d===rule.difficulty)&&st.best[k]>=rule.min;});
     return false;
   }
-  async function unlockedMap(){return(await getMeta('unlocked').catch(()=>null))||{};}
+  async function unlockedKey(){const s=await session().catch(()=>null);return 'unlocked|'+(s?s.user.id:'anonymous');}
+  async function unlockedMap(){const k=await unlockedKey();return(await getMeta(k).catch(()=>null))||{};}
   async function checkLocal(){
     const s=await session().catch(()=>null); if(!s)return [];
     const[runs,cat,have]=await Promise.all([allRuns(),catalog(),unlockedMap()]),owned=runs.filter(r=>r.owner_auth_id===s.user.id),st=stats(owned),fresh=[];
     for(const a of cat.achievements)if(!have[a.achievement_id]&&ruleMet(a.rule,st)){have[a.achievement_id]=Date.now();fresh.push(a.achievement_id);}
-    if(fresh.length)await setMeta('unlocked',have);return fresh;
+    if(fresh.length)await setMeta(await unlockedKey(),have);return fresh;
   }
   async function recordRun(game_id,difficulty,score){
     const current=await session().catch(()=>null);
@@ -127,7 +128,7 @@ const Arcade = (() => {
         await markRuns(batch.filter(r=>results[r.submission_id]==='rejected').map(r=>r.submission_id),'rejected');
         const have=await unlockedMap(),fresh=[];
         for(const id of(resp.json.unlocked||[]))if(!have[id]){have[id]=Date.now();fresh.push(id);}
-        if(fresh.length){await setMeta('unlocked',have);emit('arcade-unlocked',fresh);}
+        if(fresh.length){await setMeta(await unlockedKey(),have);emit('arcade-unlocked',fresh);}
         pend=pend.slice(25);if(!batch.length)break;
       }
       await setMeta('lastSync',Date.now());
