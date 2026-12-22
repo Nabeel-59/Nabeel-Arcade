@@ -47,7 +47,7 @@ const Arcade = (() => {
     return data.session || null;
   }
   async function api(body, needsAuth=true) {
-    const a=auth(), s=needsAuth ? await session() : null;
+    const a=auth(), s=await session().catch(()=>null);
     if(needsAuth && !s) throw new Error('Sign in with Google to sync your player profile.');
     const headers={'Content-Type':'application/json','apikey':cfg().SUPABASE_ANON_KEY};
     if(s) headers.Authorization='Bearer '+s.access_token;
@@ -96,15 +96,18 @@ const Arcade = (() => {
   }
   async function unlockedMap(){return(await getMeta('unlocked').catch(()=>null))||{};}
   async function checkLocal(){
-    const[runs,cat,have]=await Promise.all([allRuns(),catalog(),unlockedMap()]),st=stats(runs),fresh=[];
+    const s=await session().catch(()=>null); if(!s)return [];
+    const[runs,cat,have]=await Promise.all([allRuns(),catalog(),unlockedMap()]),owned=runs.filter(r=>r.owner_auth_id===s.user.id),st=stats(owned),fresh=[];
     for(const a of cat.achievements)if(!have[a.achievement_id]&&ruleMet(a.rule,st)){have[a.achievement_id]=Date.now();fresh.push(a.achievement_id);}
     if(fresh.length)await setMeta('unlocked',have);return fresh;
   }
   async function recordRun(game_id,difficulty,score){
-    await tx('runs','readwrite',s=>s.put({submission_id:uuid(),game_id,difficulty,score,created_at:new Date().toISOString(),status:'pending'}));
+    const current=await session().catch(()=>null);
+    if(!current) throw new Error('Sign in with Google before saving scores.');
+    await tx('runs','readwrite',s=>s.put({submission_id:uuid(),owner_auth_id:current.user.id,game_id,difficulty,score,created_at:new Date().toISOString(),status:'pending'}));
     const fresh=await checkLocal();if(fresh.length)emit('arcade-unlocked',fresh);emit('arcade-sync',{});sync();return fresh;
   }
-  const pendingCount=()=>allRuns().then(l=>l.filter(r=>r.status==='pending').length).catch(()=>0);
+  const pendingCount=()=>session().then(s=>s?allRuns().then(l=>l.filter(r=>r.status==='pending'&&r.owner_auth_id===s.user.id).length):0).catch(()=>0);
   async function markRuns(ids,status){
     return tx('runs','readwrite',s=>{ids.forEach(id=>{const g=s.get(id);g.onsuccess=()=>{if(g.result){g.result.status=status;s.put(g.result);}};});});
   }
@@ -141,16 +144,19 @@ const Arcade = (() => {
     const c=await getCache(key).catch(()=>null);return c?{data:c.v,t:c.t,live:false}:(failed?{data:null,t:0,live:false,failed:true}:null);
   }
   async function board(game_id,difficulty){
-    const s=await session().catch(()=>null);
-    return cached('board|'+game_id+'|'+(difficulty||''),{action:'leaderboard',game_id,difficulty},false);
+    const s=await session().catch(()=>null), owner=s?s.user.id:'public';
+    return cached('board|'+owner+'|'+game_id+'|'+(difficulty||''),{action:'leaderboard',game_id,difficulty},false);
   }
   async function profile(){
     if(!await session().catch(()=>null))return null;
-    const s=await session().catch(()=>null); if(!s)return null;\n    return cached('profile|'+s.user.id,{action:'profile'},true);
+    const s=await session().catch(()=>null); if(!s)return null;
+    return cached('profile|'+s.user.id,{action:'profile'},true);
   }
   async function overview(){
+    const s=await session().catch(()=>null);
     const[runs,cat,have,me,last]=await Promise.all([allRuns(),catalog(),unlockedMap(),getPlayer(),getMeta('lastSync')]);
-    return{stats:stats(runs),catalog:cat,unlocked:have,player:me,pending:runs.filter(r=>r.status==='pending').length,lastSync:last||0,hasApi:!!API()};
+    const owned=s?runs.filter(r=>r.owner_auth_id===s.user.id):[];
+    return{stats:stats(owned),catalog:cat,unlocked:have,player:me,pending:owned.filter(r=>r.status==='pending').length,lastSync:last||0,hasApi:!!API()};
   }
   async function restoreAccount(){
     if(!auth())return{ok:false,error:'Supabase publishable key is not configured.'};
