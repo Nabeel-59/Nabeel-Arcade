@@ -4,14 +4,11 @@ This branch changes player identity from browser-generated IDs to a verified Sup
 
 ## Required dashboard setup
 
-1. In Supabase **Authentication → Providers**, enable Google.
-2. Configure the Google OAuth client in the Supabase dashboard. Add the Supabase callback URL shown there to Google Cloud OAuth authorized redirect URIs.
-3. In Supabase **Authentication → URL Configuration**, add the exact GitHub Pages URL to Site URL / Redirect URLs:
-   - https://nabeel-59.github.io
-   - https://nabeel-59.github.io/Nabeel-Arcade/
+1. Run `supabase/migrations/20261222_google_auth_identity.sql` in the SQL Editor. This adds the verified Auth identity column without changing or deleting old players or plays.
+2. In Supabase **Authentication → Providers**, enable Google and configure the Google OAuth client. Add the Supabase callback URL shown in the dashboard to Google Cloud OAuth authorized redirect URIs.
+3. In Supabase **Authentication → URL Configuration**, set the Site URL to `https://nabeel-59.github.io/Nabeel-Arcade/` and add that exact URL to the allowed Redirect URLs.
 4. Copy the Supabase **publishable** key (or legacy anon public key) from Project Settings → API Keys into `SUPABASE_ANON_KEY` in `config.js`. This key is public by design; never put a service-role/secret key in browser code.
-5. Deploy `supabase/functions/arcade-api/index.ts` as `arcade-api`. Keep JWT verification at the gateway disabled only if the function itself verifies the bearer token with Supabase Auth `getUser(token)` (this function does).
-6. Run `supabase/migrations/20261222_google_auth_identity.sql` in the SQL Editor.
+5. Deploy `supabase/functions/arcade-api/index.ts` as `arcade-api`. Keep gateway JWT verification disabled only because this function independently verifies bearer tokens using Supabase Auth `getUser(token)`.
 
 ## Identity and old data
 
