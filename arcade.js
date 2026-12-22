@@ -57,7 +57,7 @@ const Arcade = (() => {
   }
   async function signInWithGoogle() {
     const a=auth(); if(!a) return {ok:false,error:'Add the Supabase publishable key to config.js first.'};
-    const {error}=await a.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname+location.hash}});
+    const {error}=await a.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});
     return error ? {ok:false,error:error.message} : {ok:true};
   }
   async function signOut() {
