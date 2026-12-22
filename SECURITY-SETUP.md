@@ -18,7 +18,7 @@ This branch changes player identity from browser-generated IDs to a verified Sup
 - New profiles are uniquely attached to `auth.users.id`.
 - The server derives player_id from the verified session. Browser-supplied player IDs and nicknames are not trusted for score ownership.
 - Existing player rows and plays are not deleted or automatically merged. An administrator must verify ownership before linking any old profile.
-- Offline plays remain in IndexedDB until a signed-in session can upload them. Sync retries when the page opens, becomes visible, regains connectivity, and periodically while open.
+- Each new offline play is tagged with the authenticated Google user ID and only that account can upload it. Old pending plays created before this update have no verified owner and are deliberately not auto-assigned; they need a manual review/claim decision before upload. Sync retries when the page opens, becomes visible, regains connectivity, and periodically while open.
 - Browser background execution is best-effort; a closed browser/device cannot be guaranteed to run uploads.
 
 ## Security limits
