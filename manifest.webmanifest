@@ -1,7 +1,6 @@
 {
   "name": "Nabeel Arcade",
   "short_name": "Nabeel Arcade",
-  "short_name": "Arcade",
   "description": "Mini games with friends: scores, achievements and leaderboards.",
   "start_url": "./",
   "scope": "./",
