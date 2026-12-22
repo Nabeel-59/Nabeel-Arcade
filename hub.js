@@ -127,11 +127,13 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent 
 addEventListener('appinstalled', () => { $('install').hidden = true; toast('Arcade installed!'); });
 
 /* ---------- registration ---------- */
-function openReg(msg, err) {\n  $('signin').hidden = true;
+function openReg(msg, err) {
+  $('signin').hidden = true;
   $('regMsg').textContent = msg || 'Pick a nickname. Your friends will see it on the leaderboard.';
   $('regErr').hidden = !err; $('regErr').textContent = err || ''; $('nick').value = me ? me.nick : ''; $('reg').hidden = false; $('nick').focus();
 }
-$('googleLogin').onclick = async () => { const r = await Arcade.signInWithGoogle(); if (!r.ok) { $('signErr').textContent = r.error; $('signErr').hidden = false; } };\n$('regGo').onclick = async () => {
+$('googleLogin').onclick = async () => { const r = await Arcade.signInWithGoogle(); if (!r.ok) { $('signErr').textContent = r.error; $('signErr').hidden = false; } };
+$('regGo').onclick = async () => {
   const n = $('nick').value.trim(), e = $('regErr');
   if (!/^[A-Za-z0-9_ ]{3,16}$/.test(n)) { e.textContent = 'Use 3 to 16 letters, numbers, spaces or underscores.'; e.hidden = false; return; }
   $('regGo').disabled = true; $('regGo').textContent = 'Checking...';
@@ -174,8 +176,18 @@ addEventListener('arcade-sync', later); addEventListener('online', later); addEv
 
 /* ---------- start ---------- */
 (async function start() {
-  me = await Arcade.getPlayer().catch(() => null);
-  if (!me) openReg();
-  render(true);
   if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) navigator.serviceWorker.register('sw.js').catch(() => {});
+  const r = await Arcade.restoreAccount().catch(e => ({ok:false,error:e.message}));
+  if (r.ok) me = r.player;
+  else if (r.needsNickname) openReg('Choose your public nickname. It will follow your Google account across devices.');
+  else {
+    $('signin').hidden = false; $('reg').hidden = true;
+    if (r.error) { $('signErr').textContent = r.error; $('signErr').hidden = false; }
+  }
+  render(true);
 })();
+addEventListener('arcade-auth-changed', async () => {
+  const r = await Arcade.restoreAccount().catch(() => ({ok:false}));
+  if (r.ok) { me = r.player; $('signin').hidden = true; $('reg').hidden = true; render(true); }
+  else if (r.needsNickname) openReg('Choose your public nickname. It will follow your Google account across devices.');
+});
