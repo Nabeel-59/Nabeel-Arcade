@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0818">
+<meta name="description" content="Nabeel Arcade: mini games with friends. One nickname, one leaderboard, all your achievements.">
+<title>Nabeel Arcade - mini games, scores and leaderboards</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="art/icon-192.png">
+<link rel="apple-touch-icon" href="art/icon-192.png">
+<link rel="stylesheet" href="hub.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap bar">
+    <a class="logo" href="#/" data-t="games" aria-label="Nabeel Arcade home"><span class="mark">NA</span><span class="lt"><small>NABEEL</small><b>ARCADE</b></span></a>
+    <nav class="nav" aria-label="Main menu">
+      <a href="#/" data-t="games">Home</a><a href="#/ranks" data-t="ranks">Leaderboard</a><a href="#/me" data-t="me">My profile</a>
+    </nav>
+    <div class="right">
+      <button id="install" class="pill-btn" hidden>Install app</button>
+      <span id="chip" class="chip"><i></i><b>Online</b></span>
+      <a id="userPill" class="user" href="#/me" data-t="me" hidden><span class="av" id="userAv">N</span><b id="userName"></b></a>
+    </div>
+  </div>
+</header>
+
+<main id="view" class="wrap" aria-live="polite"></main>
+
+<footer class="site">
+  <div class="wrap foot">
+    <div><b>Nabeel Arcade</b><p>Mini games, friendly competition. Developed by Nabeel.</p></div>
+    <div class="links"><a href="#/" data-t="games">Games</a><a href="#/ranks" data-t="ranks">Leaderboard</a><a href="#/me" data-t="me">Profile</a><a href="check.html">Connection check</a></div>
+    <p class="ver">Version <span id="ver"></span></p>
+  </div>
+</footer>
+
+<nav class="tabs" aria-label="Menu">
+  <a href="#/" data-t="games"><i>&#127918;</i><span>Games</span></a>
+  <a href="#/ranks" data-t="ranks"><i>&#127942;</i><span>Ranks</span></a>
+  <a href="#/me" data-t="me"><i>&#128100;</i><span>Me</span></a>
+</nav>
+<div id="toast" role="status"></div>
+
+<section id="reg" class="ovl" hidden>
+  <div class="box">
+    <span class="mark big">NA</span>
+    <h2>Welcome to Nabeel Arcade</h2>
+    <p id="regMsg">Pick a nickname. Your friends will see it on the leaderboard.</p>
+    <input id="nick" maxlength="16" autocomplete="off" placeholder="Your nickname" aria-label="Nickname">
+    <p id="regErr" class="err" hidden></p>
+    <button id="regGo" class="btn">Let's play</button>
+    <p class="small">No email or password needed. On the same phone and browser you stay signed in.</p>
+  </div>
+</section>
+
+<section id="play" class="ovl full" hidden>
+  <div class="gwin">
+    <div class="gbar"><button id="back" class="back">&larr; Back to arcade</button><b id="ptitle"></b></div>
+    <iframe id="frame" title="Game" allow="autoplay; fullscreen"></iframe>
+  </div>
+</section>
+
+<script src="config.js"></script>
+<script src="games.js"></script>
+<script src="arcade.js"></script>
+<script src="hub.js"></script>
+</body>
+</html>
