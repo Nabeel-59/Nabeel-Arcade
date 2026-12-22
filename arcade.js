@@ -113,7 +113,7 @@ const Arcade = (() => {
     busy=true;
     try{
       const s=await session();if(!s)return;
-      let pend=(await allRuns()).filter(r=>r.status==='pending').sort((a,b)=>a.created_at.localeCompare(b.created_at));
+      let pend=(await allRuns()).filter(r=>r.status==='pending' && r.owner_auth_id===s.user.id).sort((a,b)=>a.created_at.localeCompare(b.created_at));
       while(pend.length){
         const batch=pend.slice(0,25);let resp;
         try{resp=await api({action:'sync',scores:batch.map(r=>({submission_id:r.submission_id,game_id:r.game_id,difficulty:r.difficulty,score:r.score}))});}
@@ -146,7 +146,7 @@ const Arcade = (() => {
   }
   async function profile(){
     if(!await session().catch(()=>null))return null;
-    return cached('profile',{action:'profile'},true);
+    const s=await session().catch(()=>null); if(!s)return null;\n    return cached('profile|'+s.user.id,{action:'profile'},true);
   }
   async function overview(){
     const[runs,cat,have,me,last]=await Promise.all([allRuns(),catalog(),unlockedMap(),getPlayer(),getMeta('lastSync')]);
