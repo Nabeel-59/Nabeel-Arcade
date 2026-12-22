@@ -1,5 +1,6 @@
-/* NABEEL ARCADE settings.
-   API_URL is your Supabase Edge Function address (not a secret).
-   If the leaderboard ever says "not switched on yet", this line was overwritten or is empty.
-   Never put secret keys in this file. */
-window.ARCADE_CONFIG = { API_URL: 'https://pfbpcsczsggbxifabvwm.supabase.co/functions/v1/arcade-api' };
+/* Public browser configuration only. Never put service-role or secret keys here. */
+window.ARCADE_CONFIG = {
+  API_URL: 'https://pfbpcsczsggbxifabvwm.supabase.co/functions/v1/arcade-api',
+  SUPABASE_URL: 'https://pfbpcsczsggbxifabvwm.supabase.co',
+  SUPABASE_ANON_KEY: 'PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE'
+};
