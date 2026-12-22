@@ -1,6 +1,6 @@
 /* NABEEL ARCADE service worker: lets the whole arcade (hub + games) open without internet.
    Change VERSION every time you upload a new release, so phones drop the old cache. */
-const VERSION = 'nabeel-arcade-v7';
+const VERSION = 'nabeel-arcade-v5';
 const FILES = [
   './', 'index.html', 'hub.css', 'hub.js', 'arcade.js', 'games.js', 'config.js', 'manifest.webmanifest',
   'art/bsit-flap.jpg', 'art/dodge-boy.jpg', 'art/icon-192.png', 'art/icon-512.png',
