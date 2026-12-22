@@ -1,9 +1,9 @@
 /* The games in the arcade. To add a game: copy its folder into games/ and add one line here.
    The same game must also exist in the database (see ADD-A-GAME.md).
-   "color" is the card colour on the home screen. */
+   "color" is the card accent colour, "art" is the card picture (640x420 works well). */
 window.ARCADE_GAMES = [
-  { id: 'bsit-flap', title: 'BSIT Flap', icon: '🐤', color: '#ff5d73', desc: 'Fly through DSA, DLD and the finals.', path: 'games/bsit-flap/index.html', max: 500 },
-  { id: 'dodge-boy', title: 'Dodge Boy', icon: '🏃', color: '#7a5cff', desc: 'Catch the A+ cards, dodge the villains.', path: 'games/dodge-boy/index.html', max: 3000 }
+  { id: 'bsit-flap', title: 'BSIT Flap', icon: '🐤', color: '#ff5d73', desc: 'Fly through DSA, DLD and the finals.', path: 'games/bsit-flap/index.html', art: 'art/bsit-flap.jpg', max: 500 },
+  { id: 'dodge-boy', title: 'Dodge Boy', icon: '🏃', color: '#7a5cff', desc: 'Catch the A+ cards, dodge the villains.', path: 'games/dodge-boy/index.html', art: 'art/dodge-boy.jpg', max: 3000 }
 ];
 /* A copy of the achievements so the arcade works offline on the very first visit.
    The live list comes from the database whenever the phone is online. */

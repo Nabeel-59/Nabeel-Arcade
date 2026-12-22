@@ -48,7 +48,7 @@ You do this once (about 30 minutes). A PC makes copy and paste easier, but a pho
 8. Switch your Infinix off. Open the link on a friend's phone. The leaderboard must still load.
 
 ## Sharing with 31 friends
-Send the link. On Android Chrome: menu (three dots) > **Add to Home screen**. On iPhone Safari: Share > **Add to Home Screen**. It then opens like a normal app.
+Send the link. On a laptop (Chrome or Edge) there is an **Install app** button at the top of the page. On Android Chrome: menu (three dots) > **Add to Home screen**. On iPhone Safari: Share > **Add to Home Screen**. It then opens like a normal app.
 
 ## Common problems
 - **"The online leaderboard is not switched on yet":** `API_URL` in `config.js` is empty or has a typo.
