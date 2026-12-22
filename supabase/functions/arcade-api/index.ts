@@ -133,6 +133,14 @@ Deno.serve(async(req)=>{
   if(own.error)return reply(500,{error:"server_error"});
   if(!own.data)return reply(404,{error:"no_player"});
   const playerId=own.data.player_id;
+  if(b.action==="delete_account"){
+    if(b.confirm!=="DELETE")return reply(400,{error:"confirmation_required"});
+    const removed=await db.from("players").delete().eq("player_id",playerId).eq("auth_user_id",user.id);
+    if(removed.error)return reply(500,{error:"account_delete_failed"});
+    const authRemoved=await db.auth.admin.deleteUser(user.id);
+    if(authRemoved.error)return reply(500,{error:"auth_delete_failed_contact_support"});
+    return reply(200,{ok:true});
+  }
   if(b.action==="profile"){
     const[pts,stats,boards,un,count]=await Promise.all([
       db.from("arcade_points").select("nickname,total,board_points,ach_count,pos").eq("player_id",playerId).maybeSingle(),
