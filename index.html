@@ -43,7 +43,7 @@
 </nav>
 <div id="toast" role="status"></div>
 
-<section id="reg" class="ovl" hidden>
+<section id="signin" class="ovl" hidden><div class="box"><span class="mark big">NA</span><h2>Sign in to Nabeel Arcade</h2><p>Use the same Google account on your phone and computer to keep one player profile.</p><p id="signErr" class="err" hidden></p><button id="googleLogin" class="btn">Continue with Google</button><p class="small">Your email is not shown on the leaderboard.</p></div></section>\n<section id="reg" class="ovl" hidden>
   <div class="box">
     <span class="mark big">NA</span>
     <h2>Welcome to Nabeel Arcade</h2>
@@ -51,7 +51,7 @@
     <input id="nick" maxlength="16" autocomplete="off" placeholder="Your nickname" aria-label="Nickname">
     <p id="regErr" class="err" hidden></p>
     <button id="regGo" class="btn">Let's play</button>
-    <p class="small">No email or password needed. On the same phone and browser you stay signed in.</p>
+    <p class="small">Your nickname is public. Your Google account securely keeps the same player profile on every device.</p>
   </div>
 </section>
 
@@ -62,7 +62,7 @@
   </div>
 </section>
 
-<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="config.js"></script>
 <script src="games.js"></script>
 <script src="arcade.js"></script>
 <script src="hub.js"></script>
