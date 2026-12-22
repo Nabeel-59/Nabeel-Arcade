@@ -94,7 +94,7 @@ async function viewMe() {
   }
   const status = !ov.hasApi ? 'Offline: scores are saved on this device.' : !navigator.onLine ? 'Offline: new scores are saved here and will upload when you are online.' : ov.pending ? 'Online: ' + ov.pending + ' play' + (ov.pending > 1 ? 's are' : ' is') + ' waiting to upload.' : 'Online: your scores are up to date.';
   h += '<div class="two"><section class="panel"><h3>My best scores</h3>' + (rowsB.length ? '<table class="tbl"><tr><th>GAME</th><th>LEVEL</th><th>BEST</th><th>RANK</th></tr>' + rowsB.join('') + '</table>' : '<p class="note">Play a game to see your scores here.</p>') + '</section>' +
-    '<section class="panel"><h3>Connection status</h3><div class="sync' + (ov.pending ? ' wait' : '') + '"><i></i><span>' + status + '</span></div><p class="note" style="text-align:left">You never need to press anything. Plays upload automatically in the background.</p></section></div>';
+    '<section class="panel"><h3>Connection status</h3><div class="connection' + (navigator.onLine ? '' : ' off') + '"><i></i><span>' + status + '</span></div><p class="note" style="text-align:left">You never need to press anything. Plays upload automatically in the background.</p></section></div>';
   h += '<div class="sec"><h2>Achievements</h2></div><div class="grid">' + cat.map(a => '<div class="ach' + (have[a.achievement_id] ? ' on' : '') + '"><span class="i">' + esc(a.icon) + '</span><b>' + esc(a.title) + '</b><small>' + esc(a.description) + '</small></div>').join('') + '</div>';
   return h;
 }
