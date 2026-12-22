@@ -60,7 +60,7 @@ const Arcade = (() => {
     const {error}=await a.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});
     return error ? {ok:false,error:error.message} : {ok:true};
   }
-  async function signOut() {
+  async function deleteAccount(){\n    const r=await api({action:'delete_account',confirm:'DELETE'});\n    if(!r.ok)return{ok:false,error:r.json.error||'Account deletion failed.'};\n    const a=auth();if(a)await a.auth.signOut();\n    await tx('runs','readwrite',s=>s.clear());await tx('meta','readwrite',s=>s.clear());await tx('cache','readwrite',s=>s.clear());\n    emit('arcade-auth-changed',{});return{ok:true};\n  }\n  async function signOut() {
     const a=auth(); if(a) await a.auth.signOut();
     await setMeta('player',null); emit('arcade-auth-changed',{}); return true;
   }
@@ -164,5 +164,5 @@ const Arcade = (() => {
     if(!await session().catch(()=>null))return{ok:false,signedOut:true};
     return resolveAccount('');
   }
-  return{register,getPlayer,recordRun,sync,board,profile,overview,pendingCount,refreshCatalog,hasApi:()=>!!API(),signInWithGoogle,signOut,restoreAccount,hasAuth:()=>!!auth()};
+  return{register,getPlayer,recordRun,sync,board,profile,overview,pendingCount,refreshCatalog,hasApi:()=>!!API(),signInWithGoogle,signOut,deleteAccount,restoreAccount,hasAuth:()=>!!auth()};
 })();
