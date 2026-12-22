@@ -119,7 +119,7 @@ header.site{position:sticky;top:0;z-index:15;background:rgba(11,8,24,.82);backdr
 .ach{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;opacity:.45;filter:grayscale(1)}
 .ach.on{opacity:1;filter:none;border-color:rgba(255,207,64,.7);background:linear-gradient(var(--panel2),var(--panel))}
 .ach .i{font-size:28px}.ach b{display:block;font-size:14px;margin-top:2px}.ach small{font-size:12px;color:var(--dim)}
-.sync{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--dim)}.sync i{width:10px;height:10px;border-radius:50%;background:var(--lime);flex:none}.sync.wait i{background:var(--gold)}
+.connection{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--dim)}.connection i{width:10px;height:10px;border-radius:50%;background:var(--lime);flex:none}.connection.off i{background:var(--coral)}
 
 /* ---------- footer, toast, dialogs ---------- */
 footer.site{border-top:1px solid var(--line);margin-top:40px;padding:26px 0 10px;color:var(--dim);font-size:14px}
