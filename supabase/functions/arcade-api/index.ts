@@ -11,7 +11,18 @@ function serviceKey(): string {
       if (typeof parsed === "string") return parsed;
       if (parsed && typeof parsed === "object") {
         const values = Object.values(parsed).filter((v): v is string => typeof v === "string");
-        return values.find(v => v.startsWith("sb_secret_")) || values.find(v => v.startsWith("eyJ")) || "";
+        const modernSecret = values.find(v => v.startsWith("sb_secret_"));
+        if (modernSecret) return modernSecret;
+        // If the environment contains legacy JWT keys, accept only the service_role token.
+        const serviceJwt = values.find(v => {
+          if (!v.startsWith("eyJ")) return false;
+          try {
+            const part = v.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+            const payload = JSON.parse(atob(part.padEnd(Math.ceil(part.length / 4) * 4, "=")));
+            return payload.role === "service_role";
+          } catch { return false; }
+        });
+        return serviceJwt || "";
       }
     } catch { return ""; }
   }
