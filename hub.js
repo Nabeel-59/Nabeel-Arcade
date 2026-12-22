@@ -16,9 +16,9 @@ function toast(msg, cls) {
 const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' days ago'; };
 const initial = n => esc((n || '?').trim().charAt(0).toUpperCase());
 async function paintChip() {
-  const n = await Arcade.pendingCount(), on = navigator.onLine, c = $('chip');
-  c.classList.toggle('off', !on); c.classList.toggle('wait', n > 0 && Arcade.hasApi());
-  c.querySelector('b').textContent = !Arcade.hasApi() ? 'Saved on this device' : n ? n + ' syncing' + (on ? '' : ' (offline)') : on ? 'Synced' : 'Offline';
+  const on = navigator.onLine, c = $('chip');
+  c.classList.toggle('off', !on); c.classList.remove('wait');
+  c.querySelector('b').textContent = on ? 'Online' : 'Offline';
   $('userPill').hidden = !me; if (me) { $('userAv').textContent = (me.nick || '?').charAt(0).toUpperCase(); $('userName').textContent = me.nick; }
 }
 const bestChips = (ov, pd, g) => DIFFS.map(d => {
@@ -74,7 +74,7 @@ async function viewRanks() {
   h += rest.map(rowHtml).join('');
   if (r.data.mine) h += '<div class="gap">...</div>' + rowHtml(Object.assign({ me: true }, r.data.mine));
   const pend = await Arcade.pendingCount();
-  h += '<p class="note">' + (r.live ? 'Live now' : 'Offline: saved list from ' + ago(r.t)) + (pend ? ' | your ' + pend + ' new play' + (pend > 1 ? 's' : '') + ' will count after syncing' : '') + '</p></div></div>';
+  h += '<p class="note">' + (r.live ? 'Live now' : 'Offline: saved list from ' + ago(r.t)) + (pend ? ' | ' + pend + ' new play' + (pend > 1 ? 's are' : ' is') + ' waiting until you are online' : '') + '</p></div></div>';
   return h;
 }
 
@@ -84,7 +84,7 @@ async function viewMe() {
   const pd = prof && prof.data, pts = pd && pd.points, cat = ov.catalog.achievements;
   const have = Object.assign({}, ov.unlocked); if (pd) (pd.unlocked || []).forEach(id => have[id] = have[id] || 1);
   const done = cat.filter(a => have[a.achievement_id]).length, nick = ov.player ? ov.player.nick : '';
-  let h = '<section class="prof"><span class="av big">' + initial(nick) + '</span><div><h1>' + esc(nick) + '</h1><p>' + (pts ? 'Rank #' + pts.pos + ' of ' + pd.players + ' players' : 'Your rank appears after your first sync') + '</p></div><button class="btn" id="rename">Change nickname</button></section>';
+  let h = '<section class="prof"><span class="av big">' + initial(nick) + '</span><div><h1>' + esc(nick) + '</h1><p>' + (pts ? 'Rank #' + pts.pos + ' of ' + pd.players + ' players' : 'Your rank appears after your first online score') + '</p></div><button class="btn" id="rename">Change nickname</button></section>';
   h += '<div class="tiles"><div class="tile"><b>' + (pts ? pts.total : '-') + '</b><small>ARCADE POINTS</small></div><div class="tile"><b>' + ov.stats.total + '</b><small>GAMES PLAYED</small></div><div class="tile"><b>' + done + '/' + cat.length + '</b><small>ACHIEVEMENTS</small></div></div>';
   const rowsB = [];
   for (const g of GAMES) for (const d of DIFFS) {
@@ -92,9 +92,9 @@ async function viewMe() {
     const r = pd && pd.bests.find(x => x.game_id === g.id && x.difficulty === d);
     rowsB.push('<tr><td>' + esc(g.title) + '</td><td>' + DN[d] + '</td><td><b>' + b + '</b></td><td>' + (r && r.pos && r.best === b ? '#' + r.pos : '-') + '</td></tr>');
   }
-  const status = !ov.hasApi ? 'The server is not set up: scores are saved on this device only.' : ov.pending ? ov.pending + ' play' + (ov.pending > 1 ? 's' : '') + ' will upload by themselves' + (navigator.onLine ? ' in a moment.' : ' when you are online.') : 'All your plays are uploaded' + (ov.lastSync ? ' (' + ago(ov.lastSync) + ').' : '.');
+  const status = !ov.hasApi ? 'Offline: scores are saved on this device.' : !navigator.onLine ? 'Offline: new scores are saved here and will upload when you are online.' : ov.pending ? 'Online: ' + ov.pending + ' play' + (ov.pending > 1 ? 's are' : ' is') + ' waiting to upload.' : 'Online: your scores are up to date.';
   h += '<div class="two"><section class="panel"><h3>My best scores</h3>' + (rowsB.length ? '<table class="tbl"><tr><th>GAME</th><th>LEVEL</th><th>BEST</th><th>RANK</th></tr>' + rowsB.join('') + '</table>' : '<p class="note">Play a game to see your scores here.</p>') + '</section>' +
-    '<section class="panel"><h3>Sync</h3><div class="sync' + (ov.pending ? ' wait' : '') + '"><i></i><span>' + status + '</span></div><p class="note" style="text-align:left">You never need to press anything. Plays upload automatically in the background.</p></section></div>';
+    '<section class="panel"><h3>Connection status</h3><div class="connection' + (navigator.onLine ? '' : ' off') + '"><i></i><span>' + status + '</span></div><p class="note" style="text-align:left">You never need to press anything. Plays upload automatically in the background.</p></section></div>';
   h += '<div class="sec"><h2>Achievements</h2></div><div class="grid">' + cat.map(a => '<div class="ach' + (have[a.achievement_id] ? ' on' : '') + '"><span class="i">' + esc(a.icon) + '</span><b>' + esc(a.title) + '</b><small>' + esc(a.description) + '</small></div>').join('') + '</div>';
   return h;
 }
@@ -159,7 +159,7 @@ addEventListener('message', async e => {
   const g = GAMES.find(x => x.id === d.game);
   if (!g || !DIFFS.includes(d.difficulty) || !Number.isInteger(d.score) || d.score < 0 || d.score > g.max) return;
   await Arcade.recordRun(g.id, d.difficulty, d.score);
-  toast(g.title + ': ' + d.score + ' saved' + (Arcade.hasApi() ? (navigator.onLine ? ' - uploading' : ' - will upload when online') : ''));
+  toast(g.title + ': ' + d.score + ' saved - ' + (navigator.onLine ? 'online' : 'offline'));
 });
 
 /* ---------- achievements, sync and connection events ---------- */
