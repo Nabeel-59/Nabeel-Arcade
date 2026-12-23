@@ -35,11 +35,14 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .result small{display:block;font-size:12px;opacity:.8}
 .result b{font-size:36px;color:var(--gold)}
 .new{background:#c4161c;color:#fff;font-weight:800;padding:3px 14px;border-radius:99px;transform:rotate(-2deg)}
+#mfab{position:absolute;right:10px;bottom:10px;width:44px;height:44px;border-radius:50%;border:2px solid var(--gold);background:rgba(0,0,0,.55);color:var(--ivory);font-size:20px;cursor:pointer;z-index:5}
+#mfab.off{opacity:.5;text-decoration:line-through}
 </style>
 </head>
 <body>
 <div id="stage">
   <canvas id="c" width="720" height="1280"></canvas>
+  <button id="mfab" aria-label="Music on or off">&#9835;</button>
   <section id="menu" class="scr">
     <figure class="polaroid"><img id="imgStart" alt="Start artwork"></figure>
     <h1><span>Dodge Boy</span></h1>
@@ -81,6 +84,7 @@ const DIFFS = {
 const STAGES = [{ n: 'Day', d: 0, w: 0 }, { n: 'Evening', d: .18, w: .24 }, { n: 'Night', d: .6, w: 0 }, { n: 'Midnight', d: .82, w: 0 }];
 const BAD = { villain: 1, bomb: 1, homework: 1 };
 let sound = true, music = true, diff = 'normal';
+try { music = localStorage.getItem('dodgeboy.music') !== 'off'; } catch (e) {}
 try { const d = localStorage.getItem('dodgeboy.diff'); if (DIFFS[d]) diff = d; } catch (e) {}
 function bestOf(d) { try { let v = +localStorage.getItem('dodgeboy.best.' + d) || 0; if (d === 'normal') v = Math.max(v, +localStorage.getItem('villainrain.best') || 0); return v; } catch (e) { return 0; } }
 let best = bestOf(diff);
@@ -169,7 +173,10 @@ function musicStop() { if (mTimer) { clearInterval(mTimer); mTimer = null; } }
 document.addEventListener('visibilitychange', () => { if (ac) { document.hidden ? ac.suspend() : ac.resume(); } });
 function toggle(btn, label, on) { btn.textContent = label + ': ' + (on ? 'On' : 'Off'); btn.setAttribute('aria-pressed', on); }
 $('snd').onclick = () => { sound = !sound; toggle($('snd'), 'Sound', sound); };
-$('mus').onclick = () => { music = !music; toggle($('mus'), 'Music', music); if (!music) musicStop(); else if (state === 'play') musicStart(); };
+$('mus').onclick = () => { music = !music; toggle($('mus'), 'Music', music); $('mfab').classList.toggle('off', !music); $('mfab').blur(); try { localStorage.setItem('dodgeboy.music', music ? 'on' : 'off'); } catch (e) {} if (!music) musicStop(); else if (state === 'play') musicStart(); };
+
+toggle($('mus'), 'Music', music); $('mfab').classList.toggle('off', !music);
+$('mfab').onclick = () => $('mus').click();
 
 /* ---------- layout ---------- */
 const stage = $('stage'), ctx = $('c').getContext('2d'); ctx.scale(2, 2);
@@ -401,5 +408,6 @@ stage.addEventListener('pointerdown', move); stage.addEventListener('pointermove
 addEventListener('keydown', e => { keys[e.key] = true; if (e.key === 'm' || e.key === 'M') $('mus').click(); if (e.key === 'Enter' && (state === 'menu' || !$('over').hidden)) startGame(); });
 addEventListener('keyup', e => { keys[e.key] = false; });
 </script>
+<script src="../../shell.js"></script>
 </body>
 </html>

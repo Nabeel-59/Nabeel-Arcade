@@ -1,16 +1,18 @@
 /* NABEEL ARCADE service worker: lets the whole arcade (hub + games) open without internet.
    Change VERSION every time you upload a new release, so phones drop the old cache. */
-const VERSION = 'nabeel-arcade-v7';
+const VERSION = 'nabeel-arcade-v8';
 const FILES = [
-  './', 'index.html', 'hub.css', 'hub.js', 'arcade.js', 'games.js', 'config.js', 'manifest.webmanifest',
+  './', 'index.html', 'hub.css', 'hub.js', 'arcade.js', 'shell.js', 'games.js', 'config.js', 'manifest.webmanifest',
   'art/bsit-flap.jpg', 'art/dodge-boy.jpg', 'art/icon-192.png', 'art/icon-512.png', 'art/studio-icon.svg',
   'games/bsit-flap/index.html', 'games/bsit-flap/style.css', 'games/bsit-flap/game.js', 'games/bsit-flap/sync.js',
   'games/bsit-flap/assets/hero.jpg', 'games/bsit-flap/assets/villain.jpg', 'games/bsit-flap/assets/gameover.png', 'games/bsit-flap/assets/start.png',
   'games/dodge-boy/index.html'
 ];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => Promise.all(FILES.map(f => c.add(f).catch(() => {})))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => Promise.all(FILES.map(f => c.add(new Request(f, { cache: 'reload' })).catch(() => {})))));
 });
+/* a new version waits until the player taps Update */
+self.addEventListener('message', e => { if (e.data === 'update') self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
