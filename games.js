@@ -4,7 +4,7 @@
 window.ARCADE_GAMES = [
   { id: 'bsit-flap', title: 'BSIT Flap', icon: '🐤', color: '#ff5d73', desc: 'Fly through DSA, DLD and the finals.', path: 'games/bsit-flap/index.html', art: 'art/bsit-flap.jpg', max: 500 },
   { id: 'dodge-boy', title: 'Dodge Boy', icon: '🏃', color: '#7a5cff', desc: 'Catch the A+ cards, dodge the villains.', path: 'games/dodge-boy/index.html', art: 'art/dodge-boy.jpg', max: 3000 },
-  { id: 'the-four', title: 'THE FOUR: Campus Legends', icon: '🎓', color: '#c99a48', desc: 'Choose your character and survive Campus Rush.', path: 'games/the-four/index.html', art: 'art/the-four.jpg', max: 1000 }
+  { id: 'the-four', title: 'THE FOUR: Campus Legends', icon: '🎓', color: '#c99a48', desc: 'Choose your character and survive Campus Rush.', path: 'games/the-four/index.html', max: 1000 }
 ];
 /* A copy of the achievements so the arcade works offline on the very first visit.
    The live list comes from the database whenever the phone is online. */
