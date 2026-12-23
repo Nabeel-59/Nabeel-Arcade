@@ -2,6 +2,8 @@
    The same game must also exist in the database (see ADD-A-GAME.md).
    "color" is the card accent colour, "art" is the card picture (640x420 works well). */
 window.ARCADE_GAMES = [
+  { id: 'scrap-commandos', title: 'The Four: Operation Mayhem', icon: '💥', color: '#ff7a1a', desc: 'Four friends, four missions.', path: 'games/scrap-commandos/index.html', art: 'art/scrap-commandos.jpg', max: 30000 },
+  { id: 'conference-quest', title: 'Conference Quest', icon: '🎟️', color: '#22c1c3', desc: 'Four friends race to the hall.', path: 'games/conference-quest/index.html', art: 'art/conference-quest.jpg', max: 2000 },
   { id: 'bsit-flap', title: 'BSIT Flap', icon: '🐤', color: '#ff5d73', desc: 'Fly through DSA, DLD and the finals.', path: 'games/bsit-flap/index.html', art: 'art/bsit-flap.jpg', max: 500 },
   { id: 'dodge-boy', title: 'Dodge Boy', icon: '🏃', color: '#7a5cff', desc: 'Catch the A+ cards, dodge the villains.', path: 'games/dodge-boy/index.html', art: 'art/dodge-boy.jpg', max: 3000 },
 ];
