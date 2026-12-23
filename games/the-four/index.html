@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#10151c"><title>THE FOUR: Campus Legends</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="boot" class="boot"><div class="brand">NABEEL ARCADE <span>ORIGINAL GAME</span></div><h1>THE FOUR</h1><p>Campus Legends</p><div class="loader"></div><small>Preparing campus...</small></div>
+<main id="menu" class="screen hidden">
+  <div class="topline"><span>NABEEL ARCADE ORIGINAL</span><span>PC • ANDROID</span></div>
+  <section class="hero"><p class="eyebrow">FOUR FRIENDS. ONE CAMPUS. ENDLESS CHALLENGES.</p><h1>THE <em>FOUR</em></h1><h2>CAMPUS LEGENDS</h2><p class="intro">The campus is yours. Pick your character, hit the ground running and make your legend.</p></section>
+  <section class="select"><div class="section-label">CHOOSE YOUR CHARACTER</div><div id="characters" class="characters"></div></section>
+  <div class="menu-actions"><button id="start" class="primary">START CAMPUS RUSH <span>→</span></button><button id="how" class="secondary">HOW TO PLAY</button></div>
+  <p class="footnote">A Nabeel Arcade game • Developed by Nabeel</p>
+</main>
+<div id="game" class="game hidden">
+  <div class="hud"><div class="hud-brand">THE FOUR <small>CAMPUS RUSH</small></div><div class="scorebox"><small>SCORE</small><strong id="score">0000</strong></div><button id="pause" class="pause">Ⅱ</button></div>
+  <div id="hint" class="hint">WASD / ARROWS to move · SPACE to jump</div>
+  <div id="touch" class="touch hidden"><div id="stick" class="stick"><i></i></div><button id="jump" class="jump">JUMP</button></div>
+  <div id="pausePanel" class="panel hidden"><h2>PAUSED</h2><button id="resume" class="primary">RESUME</button><button id="quit" class="secondary">QUIT RUN</button></div>
+  <div id="over" class="panel hidden"><p class="eyebrow">RUN COMPLETE</p><h2>CAMPUS RUSH</h2><div class="final-score" id="finalScore">0</div><p id="resultText">Good run.</p><button id="again" class="primary">PLAY AGAIN</button><button id="home" class="secondary">CHARACTER SELECT</button></div>
+</div>
+<div id="help" class="modal hidden"><div class="modal-card"><button id="closeHelp" class="close">×</button><h2>HOW TO PLAY</h2><p>Move left and right to avoid campus barriers. Jump over low obstacles and collect glowing campus tokens to build your score.</p><p><b>PC:</b> A/D or ←/→ to move, Space/W/↑ to jump. P or Esc to pause.</p><p><b>Android:</b> Use the left touch pad to steer and the JUMP button to jump.</p><button id="gotIt" class="primary">GOT IT</button></div></div>
+<div id="error" class="error hidden">The 3D engine could not load. Connect to the internet and refresh this page.</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="game.js"></script>
+</body></html>
