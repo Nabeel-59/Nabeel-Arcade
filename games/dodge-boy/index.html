@@ -35,6 +35,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .result small{display:block;font-size:12px;opacity:.8}
 .result b{font-size:36px;color:var(--gold)}
 .new{background:#c4161c;color:#fff;font-weight:800;padding:3px 14px;border-radius:99px;transform:rotate(-2deg)}
+#pfab{position:absolute;left:10px;bottom:10px;width:44px;height:44px;border-radius:50%;border:2px solid var(--gold);background:rgba(0,0,0,.55);color:var(--ivory);font-size:20px;cursor:pointer;z-index:4}
 #mfab{position:absolute;right:10px;bottom:10px;width:44px;height:44px;border-radius:50%;border:2px solid var(--gold);background:rgba(0,0,0,.55);color:var(--ivory);font-size:20px;cursor:pointer;z-index:5}
 #mfab.off{opacity:.5;text-decoration:line-through}
 </style>
@@ -42,6 +43,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <body>
 <div id="stage">
   <canvas id="c" width="720" height="1280"></canvas>
+  <button id="pfab" aria-label="Pause and menu" hidden>&#9776;</button>
+  <section id="paused" class="scr" hidden><h2>Paused</h2><button id="resume" class="big">Resume</button><button id="quit" class="sm" style="flex:none;width:100%">Main menu</button></section>
   <button id="mfab" aria-label="Music on or off">&#9835;</button>
   <section id="menu" class="scr">
     <figure class="polaroid"><img id="imgStart" alt="Start artwork"></figure>
@@ -177,6 +180,14 @@ $('mus').onclick = () => { music = !music; toggle($('mus'), 'Music', music); $('
 
 toggle($('mus'), 'Music', music); $('mfab').classList.toggle('off', !music);
 $('mfab').onclick = () => $('mus').click();
+
+function pause() { if (state !== 'play') return; state = 'paused'; musicStop(); $('paused').hidden = false; }
+function resume() { if (state !== 'paused') return; state = 'play'; $('paused').hidden = true; musicStart(); }
+$('pfab').onclick = () => { $('pfab').blur(); pause(); }; $('resume').onclick = resume;
+$('quit').onclick = () => { $('paused').hidden = true; $('toMenu').click(); };
+addEventListener('keydown', e => { if (e.key === 'Escape' || e.key === 'p') state === 'paused' ? resume() : pause(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+setInterval(() => { $('pfab').hidden = state !== 'play'; }, 200);
 
 /* ---------- layout ---------- */
 const stage = $('stage'), ctx = $('c').getContext('2d'); ctx.scale(2, 2);
