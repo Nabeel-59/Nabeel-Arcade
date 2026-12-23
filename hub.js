@@ -1,6 +1,6 @@
 'use strict';
 /* NABEEL ARCADE website: Home, Leaderboard and My profile pages. */
-const APP_VERSION = '7';
+const APP_VERSION = '8';
 const $ = id => document.getElementById(id);
 const GAMES = window.ARCADE_GAMES, DIFFS = ['easy', 'normal', 'hard'], DN = { easy: 'Easy', normal: 'Normal', hard: 'Hard' };
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -35,7 +35,7 @@ async function viewHome() {
   const done = Object.keys(ov.unlocked).length, total = ov.catalog.achievements.length;
   let h = '<section class="hero"><div><span class="eyebrow">FREE &middot; WORKS OFFLINE &middot; MADE BY NABEEL</span>' +
     '<h1>' + (me ? 'Welcome back,<br>' + esc(me.nick) + '!' : 'Play mini games.<br>Beat your friends.') + '</h1>' +
-    '<p class="lead">One nickname, one leaderboard and all your achievements. Play on your phone or laptop. Your scores upload by themselves, even if you played offline.</p>' +
+    '<p class="lead">Your friends are already here. Jump in, set a high score and claim the top spot! 🏆 Play on phone or laptop, even offline, and your scores will sync when you are back online.</p>' +
     '<div class="cta"><button class="btn lime" data-scroll="games-grid">Play now</button><a class="btn alt" href="#/ranks" data-t="ranks">See leaderboard</a></div>' +
     '<div class="facts"><div><b>' + GAMES.length + '</b><span>GAMES</span></div><div><b>' + (pd ? pd.players : '-') + '</b><span>PLAYERS</span></div><div><b>' + ov.stats.total + '</b><span>YOUR PLAYS</span></div></div></div>' +
     '<div class="hero-art" aria-hidden="true"><img class="a1" src="' + esc(GAMES[GAMES.length - 1].art) + '" alt=""><img class="a2" src="' + esc(GAMES[0].art) + '" alt=""></div></section>';
