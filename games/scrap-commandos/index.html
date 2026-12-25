@@ -12,12 +12,26 @@ button{border:2px solid #d9b45a;border-radius:8px;background:#141a0ecc;color:#ff
 .pad button{border-radius:50%}#l{display:grid;grid-template-areas:". u ." "l . r" ". d .";grid-template-columns:repeat(3,clamp(42px,8.5vw,62px));gap:0}#l button{width:100%;height:clamp(42px,8.5vw,62px)}#l [data-k=up]{grid-area:u}#l [data-k=left]{grid-area:l}#l [data-k=right]{grid-area:r}#l [data-k=down]{grid-area:d}
 #r{--s:clamp(46px,9vw,66px);width:calc(var(--s)*3.2);height:calc(var(--s)*2.5);display:block}#r button{position:absolute;width:var(--s);height:var(--s)}#r [data-k=fire]{width:calc(var(--s)*1.45);height:calc(var(--s)*1.45);right:0;bottom:calc(var(--s)*.25)}#r [data-k=jump]{right:calc(var(--s)*1.45);bottom:0}#r #rl{right:calc(var(--s)*1.55);bottom:calc(var(--s)*1.15)}#r [data-k=bomb]{right:calc(var(--s)*.25);bottom:calc(var(--s)*1.75)}
 #r .go{background:#e0a92ecc;color:#1b1200}
-</style></head><body>
+#card{position:fixed;left:50%;top:3vh;transform:translateX(-50%);height:min(60vh,calc(100vh - 170px));border-radius:10px;animation:pop .5s ease}
+#open{position:fixed;inset:0;z-index:9000;background:#000;cursor:pointer;animation:gone .8s 6.2s forwards;text-align:center;letter-spacing:.2em}
+#open::before,#open::after{content:"";position:absolute;left:0;right:0;height:11vh;background:#000;border:0 solid #d9b45a55;z-index:2}#open::before{top:0;border-bottom-width:1px}#open::after{bottom:0;border-top-width:1px}
+.o1,.o2{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;opacity:0;background:radial-gradient(circle at 50% 55%,#3a2508,#000 65%)}
+.o1{animation:scene 3.2s .2s both}.o2{animation:scene 3s 3.3s both;animation-fill-mode:both}
+#open b{font-size:clamp(28px,7vw,66px);background:linear-gradient(100deg,#8a6414 30%,#fff3c4 50%,#8a6414 70%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 2.6s .6s both}
+#open i{width:min(420px,70vw);height:2px;background:#ffc93c;animation:grow 1.4s .5s both}#open small{font-size:clamp(12px,2.6vw,20px);opacity:.8}
+.o2 h2{font-size:clamp(40px,11vw,100px);color:#ffc93c;text-shadow:0 0 30px #ff7a1a}.o2 p{font-size:clamp(14px,3.4vw,30px)}#open span{position:absolute;bottom:3vh;right:4vw;z-index:3;font-size:12px;opacity:.5;letter-spacing:0}
+@keyframes scene{0%{opacity:0;transform:scale(1.25);filter:blur(10px)}25%{opacity:1;filter:blur(0)}80%{opacity:1}100%{opacity:0;transform:scale(.97)}}
+@keyframes shine{from{background-position:100% 0}to{background-position:0 0}}@keyframes grow{from{transform:scaleX(0)}}@keyframes gone{to{opacity:0;visibility:hidden}}
+</style></head><body><div id="open"><div class="o1"><b>NABEEL STUDIO</b><i></i><small>PRESENTS</small></div><div class="o2"><h2>THE FOUR</h2><p>OPERATION MAYHEM</p></div><span>Tap to skip</span></div>
 <div id="stage"><canvas id="c" width="800" height="450"></canvas></div>
 <div id="hud" hidden><button id="pz">II MENU</button><div class="pad" id="l"><button data-k="left">◀</button><button data-k="right">▶</button><button data-k="up">▲</button><button data-k="down">▼</button></div><div class="pad" id="r"><button id="rl">R</button><button data-k="bomb">NADE</button><button data-k="jump">JUMP</button><button data-k="fire" class="go">SHOOT</button></div></div>
 <div class="scr" id="menu"><h1>THE FOUR: OPERATION MAYHEM</h1><div class="row" id="heroes"></div><div class="row" id="missions"></div><div class="row" id="diffs"></div><div class="row"><button class="go" id="play">START MISSION</button><button data-m></button><button data-f>FULLSCREEN</button></div><p>Keys: A/D move • W aim • S crouch • Space jump • J or click shoot • R reload • E grenade</p><p>Developed by Nabeel</p></div>
-<div id="story" hidden><img id="face" alt=""><div><h2 id="stitle"></h2><p id="stext"></p></div><div class="row"><button class="go" id="next">NEXT ▶</button><button id="skip">SKIP</button></div></div>
+<div id="story" hidden><img id="card" alt="Boss" hidden><img id="face" alt=""><div><h2 id="stitle"></h2><p id="stext"></p></div><div class="row"><button class="go" id="next">NEXT ▶</button><button id="skip">SKIP</button></div></div>
 <div class="scr" id="paused" hidden><h2>PAUSED</h2><button class="go" id="res">RESUME</button><button id="retry">RESTART MISSION</button><button data-m></button><button data-home>MAIN MENU</button></div>
 <div class="scr" id="over" hidden><h2 id="otitle"></h2><img id="pose" alt=""><p id="otext"></p><button class="go" id="again"></button><button data-home>CHARACTER SELECT / MENU</button><p>Developed by Nabeel</p></div>
 <div id="rot">📱↻<br>Please rotate your device to landscape</div>
-<script src="game.js"></script><script src="../../shell.js"></script></body></html>
+<script src="scene.js"></script>
+<script src="bosses.js"></script>
+
+<script src="game.js"></script>
+<script src="dev.js"></script><script src="controls.js"></script></body></html>
