@@ -1,0 +1,10 @@
+'use strict';
+// How to Play, Sound and About panels on the main menu
+(()=>{const load=(k,d)=>{try{return+(localStorage.getItem(k)??d)}catch(e){return d}};window.VOL=load('mayhemVol',1);
+ const box=document.createElement('div');box.hidden=true;box.style.cssText='position:fixed;inset:0;z-index:90;background:#000c;display:flex;align-items:center;justify-content:center;padding:12px';
+ const card=document.createElement('div');card.style.cssText='max-width:520px;max-height:90vh;overflow:auto;padding:18px;background:#14180f;border:2px solid #d9b45a;border-radius:10px;color:#f4ead0;font:14px/1.6 monospace;text-align:left';box.append(card);document.body.append(box);
+ const PAGES={'HOW TO PLAY':'<p>Move, jump, crouch and aim up with the arrows or touch pad.<br>SHOOT fires, R reloads, NADE throws a grenade.<br>Shoot at point-blank range to use the knife.<br>Special weapons run out, then you return to your own gun.<br>Bosses call an air drop at half health. Jump or step away from marked attacks.</p>',
+  'ABOUT':'<h3>THE FOUR: OPERATION MAYHEM</h3><p>Developed by: Muhammad Nabeel (Nabeel Gordon / NG)<br>Portal: Nabeel-Arcade<br>Story &amp; Design: Original Valdoria storyline (2026), Project TITAN<br>Characters: Zubair, Muhammad Nabeel, Zaka Ullah, Daniyal, Usman, Commander Bug<br>Version: v2.0 (Cel-Shaded Sprite Update)</p>'};
+ const button=(t,fn)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='margin:4px;padding:8px 14px;font:700 13px monospace;background:#222a18;color:#ffd34d;border:2px solid #d9b45a;border-radius:7px';b.onclick=fn;return b};
+ const open=n=>{card.innerHTML=PAGES[n];card.append(button('BACK TO MENU',()=>box.hidden=true));box.hidden=false;const v=card.querySelector('#vol');if(v){v.value=VOL;v.oninput=()=>{window.VOL=+v.value;try{localStorage.setItem('mayhemVol',VOL)}catch(e){}beep(660,.1,.08)}}};
+ const row=document.createElement('div');for(const n in PAGES)row.append(button(n,()=>open(n)));document.getElementById('menu').append(row)})();
