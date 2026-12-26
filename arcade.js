@@ -70,7 +70,7 @@ const Arcade = (() => {
     return { ok: true, pushReady: !!r.json.push_ready };
   }
   async function uploadAvatar(file) {
-    if (!file || !/^image\\/(jpeg|png|webp)$/i.test(file.type)) return { ok:false, error:'Choose a JPG, PNG or WebP image.' };
+    if (!file || !/^image\/(jpeg|png|webp)$/i.test(file.type)) return { ok:false, error:'Choose a JPG, PNG or WebP image.' };
     if (file.size > 5 * 1024 * 1024) return { ok:false, error:'Choose an image smaller than 5 MB.' };
     const player = await getPlayer(); if (!player) return { ok:false, error:'Choose your nickname first.' };
     const image = await new Promise((resolve, reject) => {
