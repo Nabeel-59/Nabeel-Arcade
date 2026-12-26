@@ -1,6 +1,6 @@
 'use strict';
 /* NABEEL ARCADE website: Home, Leaderboard and My profile pages. */
-const APP_VERSION = '22';
+const APP_VERSION = '23';
 const $ = id => document.getElementById(id);
 const GAMES = window.ARCADE_GAMES, DIFFS = ['easy', 'normal', 'hard'], DN = { easy: 'Easy', normal: 'Normal', hard: 'Hard' };
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
