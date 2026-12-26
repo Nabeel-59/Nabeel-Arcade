@@ -1,6 +1,6 @@
 'use strict';
 /* NABEEL ARCADE website: Home, Leaderboard and My profile pages. */
-const APP_VERSION = '21';
+const APP_VERSION = '22';
 const $ = id => document.getElementById(id);
 const GAMES = window.ARCADE_GAMES, DIFFS = ['easy', 'normal', 'hard'], DN = { easy: 'Easy', normal: 'Normal', hard: 'Hard' };
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -147,7 +147,17 @@ addEventListener('arcade-nick-conflict', () => openReg('Your nickname was taken 
 function openGame(id) {
   const g = GAMES.find(x => x.id === id); if (!g || !me) return;
   $('ptitle').textContent = g.title; $('frame').src = g.path + '?hub=1&nick=' + encodeURIComponent(me.nick); $('play').hidden = false;
-  document.body.style.overflow = 'hidden'; history.pushState({ game: id }, '');
+  widen(g.path); document.body.style.overflow = 'hidden'; history.pushState({ game: id }, '');
+}
+// on a laptop or desktop, Operation Mayhem uses the whole window instead of the phone-shaped box
+function widen(path) {
+  const f = $('frame'), box = f.parentElement;
+  if (box.dataset.old === undefined) { box.dataset.old = box.style.cssText; f.dataset.old = f.style.cssText; }
+  box.style.cssText = box.dataset.old; f.style.cssText = f.dataset.old;
+  if (!path.includes('scrap-commandos') || !matchMedia('(pointer:fine)').matches) return;
+  box.style.cssText += ';position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border-radius:0;display:flex;flex-direction:column;transform:none';
+  f.style.cssText += ';flex:1;width:100%;height:100%;min-height:0;max-height:none;aspect-ratio:auto';
+  f.addEventListener('load', () => f.contentWindow.focus(), { once: true });
 }
 function closeGame() { $('play').hidden = true; $('frame').src = 'about:blank'; document.body.style.overflow = ''; render(); Arcade.sync(); }
 $('back').onclick = () => { if (history.state && history.state.game) history.back(); else closeGame(); };
