@@ -6,6 +6,7 @@
 const Arcade = (() => {
   /* Your Supabase function address (public, not a secret). config.js can override it, but the arcade works even if config.js is wrong or missing. */
   const DEFAULT_API = 'https://pfbpcsczsggbxifabvwm.supabase.co/functions/v1/arcade-api';
+  const VAPID_PUBLIC_KEY = 'BDnOkfDHvUZR2g9qNvXWTflToj0HZcrYcL5n53j-dq9S5_b7I_aKNz5lLUwc2W28xz5pAuzs-1DVvipmbJhem5Q';
   const API = () => (window.ARCADE_CONFIG || {}).API_URL || DEFAULT_API;
   let dbp = null;
   function open() {
@@ -44,6 +45,38 @@ const Arcade = (() => {
     const r = await fetch(API(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     let json = {}; try { json = await r.json(); } catch (e) {}
     return { ok: r.ok, status: r.status, json };
+  }
+
+
+  function b64ToBytes(s) {
+    const pad = '='.repeat((4 - s.length % 4) % 4);
+    const raw = atob((s + pad).replace(/-/g, '+').replace(/_/g, '/'));
+    return Uint8Array.from(raw, c => c.charCodeAt(0));
+  }
+  async function enablePush() {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+      return { ok: false, error: 'This browser does not support push notifications.' };
+    }
+    if (!window.isSecureContext) return { ok: false, error: 'Notifications require HTTPS.' };
+    const player = await getPlayer();
+    if (!player) return { ok: false, error: 'Choose your arcade nickname first.' };
+    const permission = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+    if (permission !== 'granted') return { ok: false, error: 'Notification permission was not granted.' };
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(VAPID_PUBLIC_KEY) });
+    const r = await api({ action: 'push-subscribe', player_id: player.pid, subscription: sub.toJSON() });
+    if (!r.ok) return { ok: false, error: r.json.error || 'Could not save this device.' };
+    return { ok: true, pushReady: !!r.json.push_ready };
+  }
+  async function disablePush() {
+    const player = await getPlayer();
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription();
+    if (!sub) return { ok: true };
+    if (player) await api({ action: 'push-unsubscribe', player_id: player.pid, endpoint: sub.endpoint }).catch(() => {});
+    await sub.unsubscribe();
+    return { ok: true };
   }
 
   /* ----- player ----- */
@@ -165,5 +198,5 @@ const Arcade = (() => {
     const [runs, cat, have, me, last] = await Promise.all([allRuns(), catalog(), unlockedMap(), getPlayer(), getMeta('lastSync')]);
     return { stats: stats(runs), catalog: cat, unlocked: have, player: me, pending: runs.filter(r => r.status === 'pending').length, lastSync: last || 0, hasApi: !!API() };
   }
-  return { register, getPlayer, recordRun, sync, board, profile, overview, pendingCount, refreshCatalog, hasApi: () => !!API() };
+  return { register, getPlayer, recordRun, sync, board, profile, overview, pendingCount, refreshCatalog, enablePush, disablePush, hasApi: () => !!API() };
 })();
