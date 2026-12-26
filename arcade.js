@@ -6,7 +6,7 @@
 const Arcade = (() => {
   /* Your Supabase function address (public, not a secret). config.js can override it, but the arcade works even if config.js is wrong or missing. */
   const DEFAULT_API = 'https://pfbpcsczsggbxifabvwm.supabase.co/functions/v1/arcade-api';
-  const VAPID_PUBLIC_KEY = 'BDnOkfDHvUZR2g9qNvXWTflToj0HZcrYcL5n53j-dq9S5_b7I_aKNz5lLUwc2W28xz5pAuzs-1DVvipmbJhem5Q';
+  const VAPID_PUBLIC_KEY = 'BAhIrO6CegtyWMvLb15HZRA7ihtmZYwx2wAYCt3rIRDKRhIBDl_q04r-VQR52QX0DT1SyX7u29dxEo_RstR30uc';
   const API = () => (window.ARCADE_CONFIG || {}).API_URL || DEFAULT_API;
   let dbp = null;
   function open() {
