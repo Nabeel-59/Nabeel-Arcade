@@ -37,7 +37,7 @@ const load=(k,d)=>{try{return localStorage.getItem('four.'+k)||d}catch(e){return
 music=load('music','on')==='on';unlocked=+load('unlocked',0);
 function beep(f,d,v,t){v*=window.VOL??1;if(!v)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),a=ac.createGain();o.type=t||'square';o.frequency.value=f;a.gain.setValueAtTime(v,ac.currentTime);a.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(a);a.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 const foe=(type,x,hp,y=FLOOR)=>({type,x,y,hp,max:hp,cd:50+Math.random()*60,dir:-1});
-function reset(score=0,from=90){FLOOR=GROUND_Y=mi===3?428:400;const e=[],types=['run','kneel','gren','run','para','gun','heli','kneel','jet','run','barrel'];
+function reset(score=0,from=90){FLOOR=GROUND_Y=400;const e=[],types=['run','kneel','gren','run','para','gun','heli','kneel','jet','run','barrel'];
  for(let x=Math.max(620,from+500),i=0;x<END-500;x+=230-mi*14,i++){const t=types[(i*(mi%2?3:1)+mi)%11];e.push(foe(t,x,{gun:6,heli:14,jet:6,para:2,barrel:1}[t]||2,t==='para'?-20:t==='heli'?130:t==='jet'?80:FLOOR))}
  const[b,hp]=MISSIONS[mi].boss,boss=foe(b,END+430,Math.round(hp*(mi===0?2.5:mi<3?2:1)),b==='heli'?190:FLOOR);boss.boss=true;if(b==='heli')boss.y=345;e.push(boss);
  const guns=['hmg','shot','flame','rpg','dual'],items=['med','ammo','nade','tags','disk','med'],drops=[];
