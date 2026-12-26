@@ -126,6 +126,39 @@ document.addEventListener('click', e => {
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; $('install').hidden = false; });
 addEventListener('appinstalled', () => { $('install').hidden = true; toast('Arcade installed!'); });
 
+
+/* ---------- notification preferences ---------- */
+(async function setupNotifications() {
+  const b = $('notify');
+  if (!b) return;
+  const refresh = async () => {
+    try {
+      const sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
+      b.textContent = sub ? 'Alerts on' : 'Enable alerts';
+      b.title = sub ? 'Tap to turn off push notifications' : 'Enable achievement, rank and release alerts';
+    } catch (_) { b.textContent = 'Enable alerts'; }
+  };
+  b.addEventListener('click', async () => {
+    b.disabled = true;
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.getSubscription();
+      if (sub) {
+        await Arcade.disablePush();
+        toast('Notifications turned off.');
+      } else {
+        const result = await Arcade.enablePush();
+        if (!result.ok) toast(result.error);
+        else if (!result.pushReady) toast('Device registered. Server push key still needs setup.');
+        else toast('Notifications enabled on this device.');
+      }
+    } catch (e) { toast('Could not configure notifications on this device.'); }
+    b.disabled = false;
+    refresh();
+  });
+  refresh();
+})();
+
 /* ---------- registration ---------- */
 function openReg(msg, err) {
   $('regMsg').textContent = msg || 'Pick a nickname. Your friends will see it on the leaderboard.';
