@@ -69,6 +69,32 @@ const Arcade = (() => {
     if (!r.ok) return { ok: false, error: r.json.error || 'Could not save this device.' };
     return { ok: true, pushReady: !!r.json.push_ready };
   }
+  async function uploadAvatar(file) {
+    if (!file || !/^image\\/(jpeg|png|webp)$/i.test(file.type)) return { ok:false, error:'Choose a JPG, PNG or WebP image.' };
+    if (file.size > 5 * 1024 * 1024) return { ok:false, error:'Choose an image smaller than 5 MB.' };
+    const player = await getPlayer(); if (!player) return { ok:false, error:'Choose your nickname first.' };
+    const image = await new Promise((resolve, reject) => {
+      const img = new Image(), url = URL.createObjectURL(file);
+      img.onload = () => {
+        const side = Math.min(img.width, img.height), c = document.createElement('canvas');
+        c.width = c.height = 192;
+        c.getContext('2d').drawImage(img, (img.width-side)/2, (img.height-side)/2, side, side, 0, 0, 192, 192);
+        URL.revokeObjectURL(url); resolve(c.toDataURL('image/jpeg', .82));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not read this image.')); };
+      img.src = url;
+    }).catch(e => null);
+    if (!image) return { ok:false, error:'Could not read this image.' };
+    const r = await api({ action:'upload-avatar', player_id:player.pid, image });
+    if (!r.ok) return { ok:false, error:r.json.error || 'Upload failed.' };
+    return { ok:true, avatar_url:r.json.avatar_url };
+  }
+  async function removeAvatar() {
+    const player = await getPlayer(); if (!player) return { ok:false, error:'Choose your nickname first.' };
+    const r = await api({ action:'remove-avatar', player_id:player.pid });
+    return r.ok ? {ok:true} : {ok:false,error:r.json.error || 'Could not remove picture.'};
+  }
+
   async function disablePush() {
     const player = await getPlayer();
     const reg = await navigator.serviceWorker.ready;
@@ -198,5 +224,5 @@ const Arcade = (() => {
     const [runs, cat, have, me, last] = await Promise.all([allRuns(), catalog(), unlockedMap(), getPlayer(), getMeta('lastSync')]);
     return { stats: stats(runs), catalog: cat, unlocked: have, player: me, pending: runs.filter(r => r.status === 'pending').length, lastSync: last || 0, hasApi: !!API() };
   }
-  return { register, getPlayer, recordRun, sync, board, profile, overview, pendingCount, refreshCatalog, enablePush, disablePush, hasApi: () => !!API() };
+  return { register, getPlayer, recordRun, sync, board, profile, overview, pendingCount, refreshCatalog, enablePush, disablePush, uploadAvatar, removeAvatar, hasApi: () => !!API() };
 })();
