@@ -30,6 +30,9 @@
     bar.innerHTML = '<span>Update available</span><button>Update</button>';
     bar.querySelector('button').onclick = () => { asked = true; worker.postMessage('update'); };
     document.body.appendChild(bar);
+    if ('Notification' in window && Notification.permission === 'granted') {
+      navigator.serviceWorker.ready.then(r => r.showNotification('Nabeel Arcade update available', { body: 'A new version is ready. Tap Update in the arcade.', icon: 'art/icon-192.png', tag: 'arcade-update-ready' })).catch(() => {});
+    }
   }
   addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
     const watch = w => { if (w) w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) offer(w); }); };
