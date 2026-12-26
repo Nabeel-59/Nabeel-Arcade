@@ -69,7 +69,7 @@ async function viewRanks() {
   if (!rows.length) h += '<p class="empty">No scores yet. Be the first!</p>';
   let rest = rows;
   if (rows.length >= 3) {
-    const pod = (x, k, medal) => '<div class="pod p' + k + (x.me ? ' me' : '') + '"><span class="medal">' + medal + '</span><span class="av">' + initial(x.nickname) + '</span><b>' + esc(x.nickname) + '</b><span class="v">' + x.value + '</span></div>';
+    const pod = (x, k, medal) => '<div class="pod p' + k + (x.me ? ' me' : '') + '"><span class="medal">' + medal + '</span>' + avatarHtml(x.avatar_url, x.nickname) + '<b>' + esc(x.nickname) + '</b><span class="v">' + x.value + '</span></div>';
     h += '<div class="podium">' + pod(rows[1], 2, '&#129352;') + pod(rows[0], 1, '&#129351;') + pod(rows[2], 3, '&#129353;') + '</div>'; rest = rows.slice(3);
   }
   h += rest.map(rowHtml).join('');
