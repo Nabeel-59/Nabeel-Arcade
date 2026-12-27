@@ -34,7 +34,7 @@ function controls(){const b=[...document.querySelectorAll('#paused button')].fin
 function audio(){open('AUDIO',box=>{
  const mute=[...menuEl.querySelectorAll('button')].find(x=>/MUTE/.test(x.textContent));
  if(mute){const b=el('button',box,mute.textContent,()=>{mute.click();b.textContent=mute.textContent})}
- for(const n of['SFX','MUSIC']){const src=menuEl.querySelector('input[data-v="'+n+'"]');if(!src)continue;const l=el('p',box,n+' volume '),r=el('input',l);Object.assign(r,{type:'range',min:0,max:1,step:.05,value:src.value});
+ for(const n of['SFX','MUSIC','DIALOGUE']){const src=menuEl.querySelector('input[data-v="'+n+'"]');if(!src)continue;const l=el('p',box,n+' volume '),r=el('input',l);Object.assign(r,{type:'range',min:0,max:1,step:.05,value:src.value});
   r.oninput=()=>{src.value=r.value;src.dispatchEvent(new Event('input'));if(n==='SFX')window.VOL=+r.value};r.onchange=()=>sfx('ping')}})}
 function credits(){open('THE FOUR: OPERATION MAYHEM',box=>{for(const t of['Developed by Nabeel Studio (Muhammad Nabeel)','Story and design: the Valdoria storyline and Project TITAN, by Nabeel Studio','Heroes: Zubair, Nabeel, Zaka Ullah, Daniyal','Villains: Usman and Commander Bug'])el('p',box,t)})}
 const items=[['PLAY',start],['MISSIONS',missions],['HEROES',heroes],['CONTROLS',controls],['AUDIO',audio],['CREDITS',credits]].map(([name,fn],i)=>{

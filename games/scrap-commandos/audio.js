@@ -5,23 +5,50 @@
 const AUDIO_MANIFEST={
  music:{menu:'Deployment_Ready.mp3',m1_jungle:'Jungle_Infiltration.mp3',m2_desert:'Dune_Run.mp3',m3_factory:'Anvil_Loop.mp3',m4_fortress:'Crimson_Dusk_Assault.mp3',
   boss_usman_heli:'Rotor_Pursuit.mp3',boss_desert:'Dune_Demon.mp3',boss_factory:'Molten_Mech_Arena.mp3',boss_finale_bug_usman:'Fortress_Breaker.mp3',epilogue_credits:'epilogue_credits.mp3'},
- // add your own clips as 'sfx/name.mp3', for example rifle:['sfx/rifle1.mp3','sfx/rifle2.mp3']
- sfx:{rifle:[],hmg:[],shot:[],smg:[],flame:[],rpg:[],boom:[],reload:[],pickup:[],knife:[],hurt:[],hit:[],ping:[],pin:[],alert:[],pain:[],whistle:[],surrender:[],warn:[],win:[],lose:[]}};
-const Sound=(()=>{let A,sfx,mus,white,brown,track=null,flameN=null,pan=1;
+ // combat effects in assets/audio/. Two names in a list = random variation.
+ sfx:{rifle:'gun_m16.mp3',hmg:'gun_hmg.mp3',shot:'gun_shotgun.mp3',smg:'gun_smg.mp3',flame:'gun_flame.mp3',rpg:'gun_rpg.mp3',boom:'explosion.mp3',knife:'knife_slash.mp3',reload:'reload.mp3',rotor:'boss_heli_rotor.mp3',
+  alert:['soldier_alert.mp3','soldier_alert2.mp3'],hurt:['soldier_hurt.mp3','soldier_hurt2.mp3'],death:'soldier_death.mp3',whistle:'officer_whistle.mp3',surrender:['soldier_panic.mp3','soldier_panic2.mp3'],
+  pickup:'sfx/pickup.mp3',pin:'sfx/pin.mp3'},
+ // hero and villain lines in assets/audio/voices/
+ voices:{zubair_start:'voices/voice_zubair_start.mp3',
+  zubair_boss:'voices/voice_zubair_boss.mp3',
+  nabeel_start:'voices/voice_nabeel_start.mp3',
+  nabeel_boss:'voices/voice_nabeel_boss.mp3',
+  zaka_start:'voices/voice_zaka_start.mp3',
+  zaka_win:'voices/voice_zaka_win.mp3',
+  daniyal_start:'voices/voice_daniyal_start.mp3',
+  daniyal_lowhp:'voices/voice_daniyal_lowhp.mp3',
+  usman_m1_intro:'voices/voice_usman_m1_intro.mp3',
+  usman_m1_flee:'voices/voice_usman_m1_flee.mp3',
+  usman_finale:'voices/voice_usman_finale.mp3',
+  bug_intro:'voices/voice_bug_intro.mp3',
+  bug_phase2:'voices/voice_bug_phase2.mp3',
+  bug_defeat:'voices/voice_bug_defeat.mp3'}};
+const Sound=(()=>{let dlg,shoutEnd=0,talking=null,queue=[],duckNow=1,rotorSrc=null,said=0,A,sfx,mus,white,brown,track=null,flameN=null,pan=1;
 const get=(k,d)=>{try{return+(localStorage.getItem(k)??d)}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-let sv=get('mayhemVol',.85),mv=get('mayhemMusicVol',.6),mute=get('mayhemMute',0);
-const levels=()=>{if(!A)return;sfx.gain.value=mute?0:sv;mus.gain.value=mute?0:mv*.6};
-function init(){if(!A){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;A=new C();const comp=A.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=8;comp.attack.value=.003;comp.release.value=.2;comp.connect(A.destination);sfx=A.createGain();mus=A.createGain();duckG=A.createGain();sfx.connect(comp);mus.connect(duckG);duckG.connect(A.destination);levels();loadSfx();
+let sv=get('mayhemSfx2',.35),mv=get('mayhemMusic2',.8),mute=get('mayhemMute',0),dv=get('mayhemDlg2',.55);
+const levels=()=>{if(A){sfx.gain.value=mute?0:sv;dlg.gain.value=mute?0:dv;mus.gain.value=mute?0:mv*.6}for(const el of directPlayers){const g=el._mayhemGroup||'sfx';el.volume=mute?0:(g==='dialogue'?dv:g==='music'?mv:sv)}};
+function init(){if(!A){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;A=new C();const comp=A.createDynamicsCompressor();comp.threshold.value=-8;comp.ratio.value=4;comp.attack.value=.003;comp.release.value=.2;comp.connect(A.destination);sfx=A.createGain();dlg=A.createGain();dlg.connect(A.destination);mus=A.createGain();duckG=A.createGain();sfx.connect(comp);mus.connect(duckG);duckG.connect(A.destination);levels();loadSfx();
  white=A.createBuffer(1,A.sampleRate*2,A.sampleRate);brown=A.createBuffer(1,A.sampleRate*2,A.sampleRate);const w=white.getChannelData(0),b=brown.getChannelData(0);let l=0;for(let i=0;i<w.length;i++){w[i]=Math.random()*2-1;l=(l+.02*w[i])/1.02;b[i]=l*3.5}build()}
  if(A.state==='suspended')A.resume()}
-for(const e of['pointerdown','keydown','touchstart'])addEventListener(e,init,{capture:true,passive:true});
+for(const e of['pointerdown','pointerup','touchend','mousedown','click','keydown','touchstart'])addEventListener(e,init,{capture:true,passive:true});
 // file loading: missing or broken files resolve to null
-const samples={},cache=new Map();let duckG;
+const samples={},cache=new Map(),fileSamples={},fileVoices={},directPlayers=new Set();let duckG;
+const fileMode=location.protocol==='file:';
+// file:// pages cannot fetch() audio because of browser origin restrictions. Use native
+// HTMLAudio elements for every effect and voice in that mode instead.
+const directAudio=(path,volume,loop=false,group='sfx')=>{const el=new Audio();el.src='assets/audio/'+path;el.preload='auto';el.loop=loop;el.volume=Math.max(0,Math.min(1,volume));el._mayhemGroup=group;directPlayers.add(el);el.addEventListener('ended',()=>{if(!loop)directPlayers.delete(el)});el.addEventListener('error',()=>directPlayers.delete(el));el.play().catch(()=>{});return el};
+const directSfx=(k)=>{const files=fileSamples[k]||[].concat(AUDIO_MANIFEST.sfx[k]||[]).filter(Boolean);if(!files.length)return false;const path=files[Math.random()*files.length|0];directAudio(path,mute?0:sv,false,'sfx');return true};
+if(fileMode){for(const[k,v]of Object.entries(AUDIO_MANIFEST.sfx))fileSamples[k]=[].concat(v).filter(Boolean);for(const[k,v]of Object.entries(AUDIO_MANIFEST.voices))fileVoices[k]=v;}
 const load=(path,dec)=>fetch('assets/audio/'+path).then(x=>x.ok?x.arrayBuffer():Promise.reject()).then(x=>(dec||A).decodeAudioData(x)).catch(()=>null);
-function loadSfx(){for(const[k,v]of Object.entries(AUDIO_MANIFEST.sfx))Promise.all([].concat(v).filter(Boolean).map(f=>load(f))).then(a=>{a=a.filter(Boolean);if(a.length)samples[k]=a})}
+const lines={};
+function loadSfx(){for(const[k,f]of Object.entries(AUDIO_MANIFEST.voices))load(f).then(b=>{if(b){level(b,.22);lines[k]=b}});
+ for(const[k,v]of Object.entries(AUDIO_MANIFEST.sfx))Promise.all([].concat(v).filter(Boolean).map(f=>load(f))).then(a=>{a=a.filter(Boolean);a.forEach(b=>level(b,.22));if(a.length)samples[k]=a})}
 let duckUntil=0;
 function duck(sec=.45){duckUntil=performance.now()+sec*1000}
-function sample(k,t){const l=samples[k];if(!l)return false;const s=A.createBufferSource();s.buffer=l[Math.random()*l.length|0];s.playbackRate.value=.94+Math.random()*.12;s.connect(sfx);s.start(t);return true}
+function level(b,target){const d=b.getChannelData(0),n=b.sampleRate*.05|0;let max=0;for(let i=0;i<d.length;i+=n){let e=0;const end=Math.min(d.length,i+n);for(let j=i;j<end;j++)e+=d[j]*d[j];max=Math.max(max,Math.sqrt(e/n))}let peak=0;for(const v of d)peak=Math.max(peak,Math.abs(v));b.norm=Math.min(2,target/(max||target),.95/(peak||1))}
+function out(buf,to){const g=A.createGain();g.gain.value=buf.norm||1;g.connect(to);return g}
+function sample(k,t){const l=samples[k];if(!l)return false;const s=A.createBufferSource();s.buffer=l[Math.random()*l.length|0];s.playbackRate.value=.94+Math.random()*.12;s.connect(out(s.buffer,sfx));s.start(t);return true}
 function voice(f,f2,d,v,t,band){const o=A.createOscillator(),q=A.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);q.type='bandpass';q.frequency.value=band;q.Q.value=4;o.connect(q);q.connect(env(t,d,v,sfx));o.start(t);o.stop(t+d+.02)}
 const env=(t,d,v,to)=>{const g=A.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+d);g.connect(to);return g};
 function tone(f,f2,d,v,type='triangle',t=A.currentTime,to=sfx){const o=A.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);o.connect(env(t,d,v,to));o.start(t);o.stop(t+d+.02)}
@@ -57,7 +84,10 @@ const FX={boom(t){tone(110,25,.55,.9,'sine',t);noise(.55,.8,'lowpass',1200,80,t)
  win(t){[[523,0],[659,.14],[784,.28],[1047,.42]].forEach(([f,d])=>tone(f,0,.22,.25,'square',t+d));chord([523,659,784,1047],.9,.12,'sawtooth',t+.62)},
  lose(t){[392,370,349,262].forEach((f,i)=>tone(f,f*.94,i<3?.28:1,.25,'sawtooth',t+i*.26))},
  warn(t){for(let i=0;i<3;i++){tone(330,660,.28,.3,'sawtooth',t+i*.34);tone(333,666,.28,.2,'square',t+i*.34)}}};
-const play=(n,delay=0)=>{if(!A)return;const t=A.currentTime+delay;if(n==='boom'||n==='warn')duck();if(!sample(n==='dual'?'smg':n,t))(GUN[n]||FX[n])?.(t)};
+const play=(n,delay=0)=>{if(fileMode){if(n==='dual')n='smg';if(delay>0){setTimeout(()=>directSfx(n),delay*1000);return}directSfx(n);return}if(!A)return;const t=A.currentTime+delay;if(n==='boom'||n==='warn')duck();const k=n==='dual'?'smg':n,l=samples[k];
+ if(['alert','hurt','death','surrender'].includes(k)&&talking)return;
+ if(!l){if(fileSamples[k]){setTimeout(()=>directSfx(k),Math.max(0,delay*1000));return}return}
+ if(['alert','hurt','death','surrender'].includes(k)){if(performance.now()<shoutEnd)return;shoutEnd=performance.now()+l[0].duration*1000}sample(k,t)};
 // music streams straight from the MP3, so it needs no decoding and also works when the game is opened from a folder
 const KEY={menu:'menu',credits:'epilogue_credits',m0:'m1_jungle',m1:'m2_desert',m2:'m3_factory',m3:'m4_fortress',b0:'boss_usman_heli',b1:'boss_desert',b2:'boss_factory',b3:'boss_finale_bug_usman'};
 const players=[];
@@ -68,38 +98,67 @@ function music_(name,fade=.8){if(track?.name===name||(!name&&!track))return;
  el.addEventListener('ended',()=>{el.currentTime=0;el.play().catch(()=>{})});
  el.addEventListener('error',()=>console.warn('Music file not loaded: assets/audio/'+path));
  track={name,el,level:0,to:1,rate:1/20,wait:name[0]==='b'?performance.now()+1100:0};players.push(track)}
-setInterval(()=>{const now=performance.now(),base=mute||document.hidden?0:Math.min(1,mv*.6)*(now<duckUntil?.55:1)*(typeof state!=='undefined'&&state==='paused'?.4:1);
+setInterval(()=>{duckNow+=((talking?.3:1)-duckNow)*.18;const now=performance.now(),base=mute||document.hidden?0:Math.min(1,mv)*(typeof state!=='undefined'&&state==='paused'?.4:1);
  for(let i=players.length-1;i>=0;i--){const p=players[i];if(now<p.wait&&p.to)continue;
   p.level=p.to?Math.min(1,p.level+p.rate):Math.max(0,p.level-p.rate);
   if(!p.to&&!p.level){p.el.pause();p.el.removeAttribute('src');players.splice(i,1);continue}
-  p.el.volume=p.level*base;
+  p.el.volume=p.level*base*duckNow;
   if(document.hidden){if(!p.el.paused)p.el.pause()}else if(p.el.paused&&p.el.getAttribute('src')&&now>(p.retry||0)){p.retry=now+500;p.el.play().catch(()=>{})}}},40);
-function flame(on){if(on&&!flameN){const s=A.createBufferSource(),q=A.createBiquadFilter(),l=A.createOscillator(),d=A.createGain(),g=A.createGain();s.buffer=BUF.flame;s.loop=true;q.type='lowpass';q.frequency.value=2400;q.Q.value=.6;l.frequency.value=7;d.gain.value=110;l.connect(d);d.connect(q.frequency);g.gain.setValueAtTime(0,A.currentTime);g.gain.linearRampToValueAtTime(.9,A.currentTime+.08);s.connect(q);q.connect(g);g.connect(sfx);s.start();l.start();flameN={s,l,g}}
+function flame(on){if(on&&!flameN){const s=A.createBufferSource(),q=A.createBiquadFilter(),l=A.createOscillator(),d=A.createGain(),g=A.createGain();s.buffer=samples.flame?.[0]||BUF.flame;s.loop=true;q.type='lowpass';q.frequency.value=samples.flame?20000:2400;q.Q.value=.6;l.frequency.value=7;d.gain.value=110;l.connect(d);d.connect(q.frequency);g.gain.setValueAtTime(0,A.currentTime);g.gain.linearRampToValueAtTime(.9,A.currentTime+.08);s.connect(q);q.connect(g);g.connect(sfx);s.start();l.start();flameN={s,l,g}}
  else if(!on&&flameN){const{s,l,g}=flameN,t=A.currentTime;g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.3);s.stop(t+.35);l.stop(t+.35);flameN=null}}
 // watch the game and react to what changed since the last frame
 let p={},boss=false,was='',won=false,hurtAt=0,hitAt=0,shoutAt=0,painAt=0;
+// soldiers: one shout at a time
+function say(k,delay){const t=performance.now();if(t-said>1400){said=t;play(k,delay)}}
+// heroes and villains: lines wait their turn
+function voice_(k){if(!A||(!lines[k]&&!fileVoices[k])||queue.length>3)return;queue.push(k);nextLine()}
+function nextLine(){if(talking||!queue.length)return;const k=queue.shift(),buf=lines[k];
+ if(buf){const s=A.createBufferSource();s.buffer=buf;s.connect(out(s.buffer,dlg));talking=s;s.onended=()=>{if(talking===s){talking=null;nextLine()}};s.start();return}
+ const path=fileVoices[k];if(!path){nextLine();return}const el=new Audio('assets/audio/'+path);el.preload='auto';el.volume=mute?0:dv;el._mayhemGroup='dialogue';directPlayers.add(el);talking=el;el.onended=()=>{if(talking===el){talking=null;directPlayers.delete(el);nextLine()}};el.onerror=()=>{directPlayers.delete(el);if(talking===el){talking=null;nextLine()}};el.play().catch(()=>{if(talking===el){talking=null;nextLine()}})}
+function hush(){queue=[];const s=talking;talking=null;if(s?.stop)s.stop();else if(s){s.pause();s.currentTime=0;directPlayers.delete(s)}}
+function rotor(on){if(on&&!rotorSrc&&samples.rotor){const s=A.createBufferSource(),g=A.createGain();s.buffer=samples.rotor[0];s.loop=true;g.gain.setValueAtTime(0,A.currentTime);g.gain.linearRampToValueAtTime(.8,A.currentTime+.5);s.connect(g);g.connect(sfx);s.start();rotorSrc={s,g}}
+ else if(!on&&rotorSrc){const{s,g}=rotorSrc,t=A.currentTime;g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.4);s.stop(t+.45);rotorSrc=null}}
+let run={};
+function voices(){if(state==='menu'){if(run.g){hush();run={}}return}
+ if(run.g!==g){hush();run={g}}
+ const name=['zubair','nabeel','zaka','daniyal'][hero],fight=!!(g.talked||g.confront),once=(k,v)=>{if(!run[k]&&lines[v]){run[k]=1;voice_(v)}};
+ if(state==='play'&&g.t<600)once('start',name+'_start');
+ if(fight&&g.foes.some(f=>f.boss&&!f.dead)){if(mi===0)once('villain','usman_m1_intro');if(mi===3)once('villain','usman_finale');if(name==='zubair'||name==='nabeel')once('hero',name+'_boss')}
+ if(mi===0&&g.corpses?.some(k=>k.flee))once('flee','usman_m1_flee');
+ const bug=g.foes.find(f=>f.type==='bug'&&f.boss);
+ if(bug){once('bug','bug_intro');if(bug.hp<=bug.max/2&&!bug.dead)once('bug2','bug_phase2');if(bug.dead||bug.hp<=0)once('bugdown','bug_defeat')}
+ if(name==='daniyal'&&state==='play'&&g.hp>0&&g.hp<=35)once('low','daniyal_lowhp');
+ if(state==='over'&&won&&name==='zaka')once('win','zaka_win')}
 function watch(){requestAnimationFrame(watch);if(!A||typeof g==='undefined')return;const live=state==='play';
  if(api.credits){flame(false);music_(music?'credits':null);return}
- if(state==='over'&&was!=='over'){music_(won&&music?'credits':null,.3);if(!won)play('lose')}was=state;
+ if(state==='over'&&was!=='over'){music_(won&&music?'credits':null,.3);}was=state;
  flame(live&&!!g&&g.weapon==='flame'&&!!key.fire&&g.mag>0&&!g.rl);
+ rotor(!!g&&(state==='play'||state==='story')&&!!(g.talked||g.confront)&&g.foes.some(f=>f.boss&&f.type==='heli'&&!f.dead));
+ if(g)voices();
  if(!g){music_(music?'menu':null);return}
  const alive=!!(g.talked||g.confront)&&g.foes.some(f=>f.boss&&!f.dead),n={g,w:g.weapon,mag:g.mag,rl:g.rl,bombs:g.bombs,kn:g.kn,hp:g.hp,found:g.found,aim:g.foes.filter(f=>f.aim>0).length,hit:g.foes.filter(f=>f.flash>0).length,men:g.foes.filter(f=>!f.boss&&!f.dead&&!['barrel','crate','jet','heli'].includes(f.type)).length};
- if(alive&&!boss){play('warn');music_('b'+mi,.5)}else if(!alive&&boss&&p.g===g&&live){music_(null,.1);play('boom');if(g.foes.some(f=>!f.boss&&!f.dead))play('surrender',.9)}
+ if(alive&&!boss){music_('b'+mi,.5)}else if(!alive&&boss&&p.g===g&&live){music_(null,.1);play('boom');if(g.foes.some(f=>!f.boss&&!f.dead))say('surrender',.9)}
  boss=alive;
  if(!music)music_(null);else if(state==='over')music_(won?'credits':null);else if(state==='menu')music_('menu');else if(!alive)music_('m'+mi);else music_('b'+mi,.5);
  if(live&&p.g===g){const t=performance.now();
   if(n.w===p.w&&n.mag<p.mag&&n.w!=='flame')play(n.w);
   if(n.w!==p.w||n.found>p.found)play('pickup');
   if(n.rl&&!p.rl)play('reload');if(n.bombs<p.bombs)play('pin');if(n.kn>p.kn)play('knife');
-  if(n.hp<p.hp&&t-hurtAt>250){hurtAt=t;play('hurt')}if(n.hit>p.hit&&t-hitAt>90){hitAt=t;play('hit')}if(n.aim>p.aim){play('ping');if(t-shoutAt>900){shoutAt=t;play('alert',.15)}}
-  if(n.men<p.men&&t-painAt>200){painAt=t;play('pain')}if(n.men>=p.men+3)play('whistle')}
+  if(n.hp<p.hp&&t-hurtAt>250){hurtAt=t;play('hurt')}if(n.hit>p.hit&&t-hitAt>600){hitAt=t;play('hurt')}if(n.aim>p.aim){say('alert',.15)}
+  if(n.men<p.men&&t-painAt>500){painAt=t;play('death')}if(n.men>=p.men+3)play('whistle')}
  p=n}
 addEventListener('load',()=>{const ex=Vfx.explode;Vfx.explode=(...a)=>{ex(...a);play('boom')};const fin=finish;finish=w=>{won=w;fin(w)};
  // small cues still sent by the game's own beep()
- beep=(f,d,v,type)=>{if(A&&state==='play')tone(f,0,d,Math.min(.2,v*2),type||'square')};
+ beep=()=>{};
  for(const id of['menu','paused']){const host=document.getElementById(id);if(!host)continue;const row=document.createElement('div');row.style.cssText='display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;font:700 12px monospace;color:#ffd34d;margin:4px';
   const b=document.createElement('button'),label=()=>b.textContent=mute?'🔇 UNMUTE':'🔊 MUTE';b.style.cssText='padding:6px 10px;font:inherit;background:#222a18;color:inherit;border:2px solid #d9b45a;border-radius:7px';b.onclick=()=>{mute=mute?0:1;put('mayhemMute',mute);label();init();levels();b.blur()};label();row.append(b);
-  for(const[name,val,set]of[['SFX',()=>sv,v=>{sv=v;put('mayhemVol',v)}],['MUSIC',()=>mv,v=>{mv=v;put('mayhemMusicVol',v)}]]){const l=document.createElement('label'),r=document.createElement('input');r.type='range';r.min=0;r.max=1;r.step=.05;r.value=val();r.style.width='90px';r.oninput=()=>{set(+r.value);init();levels();document.querySelectorAll('[data-v="'+name+'"]').forEach(x=>x.value=r.value)};r.dataset.v=name;l.append(name+' ',r);row.append(l)}
+  for(const[name,val,set]of[['SFX',()=>sv,v=>{sv=v;put('mayhemSfx2',v)}],['MUSIC',()=>mv,v=>{mv=v;put('mayhemMusic2',v)}],['DIALOGUE',()=>dv,v=>{dv=v;put('mayhemDlg2',v)}]]){const l=document.createElement('label'),r=document.createElement('input');r.type='range';r.min=0;r.max=1;r.step=.05;r.value=val();r.style.width='90px';r.oninput=()=>{set(+r.value);init();levels();document.querySelectorAll('[data-v="'+name+'"]').forEach(x=>x.value=r.value)};r.dataset.v=name;l.append(name+' ',r);row.append(l)}
   host.append(row)}
+ // version label on the main menu: shows which copy is running and whether the sound files arrived
+ const stamp=document.createElement('p'),host=document.getElementById('menu');stamp.style.cssText='position:fixed;right:8px;top:6px;z-index:50;margin:0;font:700 11px monospace;color:#7CFC9A;background:#000c;padding:3px 7px;border-radius:5px;pointer-events:none';
+ document.body.append(stamp);
+ const test=document.createElement('button');test.textContent='🔊 TEST SOUNDS';test.style.cssText='position:fixed;right:8px;top:30px;z-index:50;font:700 12px monospace;padding:6px 10px;background:#e0a92e;color:#111;border:0;border-radius:6px';document.body.append(test);
+ test.onclick=e=>{e.stopPropagation();init();play('rifle',.1);play('boom',.6);play('alert',2);voice_('zubair_start')};const want=[Object.keys(AUDIO_MANIFEST.sfx).length,Object.keys(AUDIO_MANIFEST.voices).length];
+ setInterval(()=>{stamp.hidden=test.hidden=!host||host.hidden||typeof state!=='undefined'&&state!=='menu';stamp.textContent='BUILD 13 · '+(!A?'tap to load sounds':A.state!=='running'?'SOUND LOCKED: tap again':mute?'MUTED':'effects '+(fileMode?Object.keys(fileSamples).length:Object.keys(samples).length)+'/'+want[0]+' · voices '+(fileMode?Object.keys(fileVoices).length:Object.keys(lines).length)+'/'+want[1])},500);
  watch()});
-const api={credits:false,play,duck,music:music_,buffers:BUF,get state(){return A?.state},get track(){return track?.name||null},get file(){return track?.el.getAttribute('src')||null},get playing(){return !!track&&!track.el.paused},get time(){return track?.el.currentTime||0}};return api})();
+const api={get nodes(){return{A,sfx,dlg}},get loaded(){return fileMode?[Object.keys(fileSamples).length,Object.keys(fileVoices).length]:[Object.keys(samples).length,Object.keys(lines).length]},get talking(){return!!talking},get musicLevel(){return duckNow},get levels(){return[sfx?.gain.value,dlg?.gain.value,mv]},credits:false,play,duck,music:music_,buffers:BUF,get state(){return A?.state},get track(){return track?.name||null},get file(){return track?.el.getAttribute('src')||null},get playing(){return !!track&&!track.el.paused},get time(){return track?.el.currentTime||0}};return api})();
