@@ -165,4 +165,12 @@ let MAP={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'u
 $('c').addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&state==='play')key.fire=true});addEventListener('pointerup',e=>{if(e.pointerType==='mouse')key.fire=false});
 addEventListener('keydown',e=>{if(state==='play'&&MAP[e.code]){e.preventDefault();key[MAP[e.code]]=true;if(e.code==='KeyR')reload()}if(e.code==='Escape'||e.code==='KeyP'){if(state==='play')show('paused');else if(state==='paused')show('play')}});addEventListener('keyup',e=>{if(MAP[e.code])key[MAP[e.code]]=false});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b)b.blur()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')show('paused')});
-reset();menu();requestAnimationFrame(loop);
+reset();menu();
+(()=>{const panel=document.getElementById('loading'),bar=document.getElementById('loadbar'),pct=document.getElementById('loadpct'),status=document.getElementById('loadstatus');const imgs=Object.values(IMG),total=imgs.length;let done=0,failed=0,started=false;
+const update=()=>{const n=Math.round(done/Math.max(1,total)*100);if(bar)bar.style.width=n+'%';if(pct)pct.textContent=n+'%';if(status)status.textContent=failed?'Preparing available assets…':'Loading characters, scenes and effects…'};
+const finish=()=>{if(started)return;started=true;update();if(panel){panel.classList.add('ready');setTimeout(()=>panel.remove(),350)}requestAnimationFrame(loop)};
+const settle=ok=>{done++;if(!ok)failed++;update();if(done>=total)finish()};
+if(!total){finish();return}update();
+imgs.forEach(im=>{if(im.complete){settle(im.naturalWidth>0);return}im.addEventListener('load',()=>settle(true),{once:true});im.addEventListener('error',()=>settle(false),{once:true})});
+setTimeout(()=>{if(!started){if(status)status.textContent='Starting with available assets…';finish()}},18000);
+})();
