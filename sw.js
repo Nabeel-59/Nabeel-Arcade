@@ -1,6 +1,6 @@
 /* NABEEL ARCADE service worker: lets the whole arcade (hub + games) open without internet.
    Change VERSION every time you upload a new release, so phones drop the old cache. */
-const VERSION = 'nabeel-arcade-v40';
+const VERSION = 'nabeel-arcade-v41';
 const FILES = [
   'games/scrap-commandos/assets/g_rifle.webp', 'games/scrap-commandos/assets/g_hmg.webp', 'games/scrap-commandos/assets/g_shot.webp', 'games/scrap-commandos/assets/g_dual.webp', 'games/scrap-commandos/assets/g_flame.webp', 'games/scrap-commandos/assets/g_rpg.webp', 'games/scrap-commandos/assets/fx_m1.webp', 'games/scrap-commandos/assets/fx_m2.webp', 'games/scrap-commandos/assets/fx_m3.webp', 'games/scrap-commandos/assets/fx_tr.webp', 'games/scrap-commandos/assets/fx_bl.webp', 'games/scrap-commandos/assets/fx_rk.webp', 'games/scrap-commandos/assets/fx_e0.webp', 'games/scrap-commandos/assets/fx_e1.webp', 'games/scrap-commandos/assets/fx_e2.webp', 'games/scrap-commandos/assets/fx_e3.webp', 'games/scrap-commandos/assets/fx_e4.webp', 'games/scrap-commandos/assets/fx_jet.webp', 'games/scrap-commandos/assets/fx_sp.webp', 'games/scrap-commandos/assets/fx_db.webp', 'games/scrap-commandos/assets/card_bug.webp', 'games/scrap-commandos/assets/card_usman.webp',
   'games/scrap-commandos/controls.js', 'games/scrap-commandos/assets/bug.webp', 'games/scrap-commandos/assets/usman.webp',
@@ -24,7 +24,15 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  if (/\.(mp3|ogg)$/i.test(new URL(req.url).pathname)) return;   // music goes straight to the browser (it streams in pieces)
+  if (/\.(mp3|ogg)$/i.test(new URL(req.url).pathname)) {
+    // Store complete audio responses for later offline playback; omit Range so Cache Storage can save them.
+    const fullReq = new Request(req.url, { method: 'GET', credentials: 'same-origin' });
+    e.respondWith(caches.open(VERSION).then(async c => {
+      try { const r = await fetch(fullReq); if (r.ok) await c.put(fullReq, r.clone()); return r; }
+      catch (_) { const saved = await c.match(fullReq); if (saved) return saved; throw _; }
+    }));
+    return;
+  }
   const saved = () => caches.match(req, { ignoreSearch: true }).then(h => h || caches.match('index.html'));
   const net = fetch(req, { cache: 'no-cache' }).then(r => { if (r.ok) { const copy = r.clone(); caches.open(VERSION).then(c => c.put(req, copy)); } return r; });
   const slow = new Promise((_, no) => setTimeout(() => no(new Error('slow')), 4000));
