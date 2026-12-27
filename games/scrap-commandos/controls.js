@@ -4,7 +4,7 @@
 const ACT={left:['Move left','KeyA','ArrowLeft'],right:['Move right','KeyD','ArrowRight'],up:['Aim up','KeyW','ArrowUp'],down:['Crouch','KeyS','ArrowDown'],jump:['Jump','Space','KeyZ','KeyK'],fire:['Shoot / knife','KeyJ','KeyX'],reload:['Reload','KeyR'],bomb:['Grenade / interact','KeyE','KeyG','ShiftLeft','ShiftRight']};
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('four.'+k))||d}catch(e){return d}},set=(k,v)=>{try{localStorage.setItem('four.'+k,JSON.stringify(v))}catch(e){}};
 const defaults=()=>Object.fromEntries(Object.entries(ACT).map(([k,v])=>[k,v.slice(1)]));
-let bind={...defaults(),...get('keys',{})},layout=get('touch',{pos:{},size:1,alpha:.85}),waiting=null,editing=false,drag=null;
+let bind={...defaults(),...get('keys',{})},layout=get('touch2',{pos:{},size:1,alpha:.55}),waiting=null,editing=false,drag=null;
 const apply=()=>{MAP={};for(const a in bind)for(const c of bind[a])MAP[c]=a};
 const css=document.createElement('style');
 css.textContent='.ov{position:fixed;inset:0;z-index:50;background:#0a0d07f5;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:6px;padding:10px;overflow:auto}.ov .grid{display:grid;grid-template-columns:auto auto;gap:4px 14px;align-items:center}#bar{position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:60;background:#0a0d07ee;border:2px solid #d9b45a;border-radius:8px;padding:8px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;width:min(92vw,520px);font-size:13px}';
@@ -24,8 +24,8 @@ function edit(){editing=true;const hud=document.getElementById('hud'),was=hud.hi
  const shade=el('div',document.body);shade.className='ov';shade.style.zIndex=1;hud.querySelectorAll('.pad').forEach(p=>p.style.zIndex=56);
  const bar=el('div',document.body);bar.id='bar';el('span',bar,'Drag the buttons');
  for(const[k,n,min,max]of[['size','Size',.7,1.5],['alpha','Opacity',.3,1]]){const l=el('label',bar,n+' '),i=el('input',l);Object.assign(i,{type:'range',min,max,step:.05,value:layout[k]});i.oninput=()=>{layout[k]=+i.value;place()}}
- el('button',bar,'Reset layout',()=>{layout={pos:{},size:1,alpha:.85};place()});
- el('button',bar,'Save',()=>{set('touch',layout);editing=false;bar.remove();shade.remove();hud.style.cssText='';hud.hidden=was}).className='go'}
+ el('button',bar,'Reset layout',()=>{layout={pos:{},size:1,alpha:.55};place()});
+ el('button',bar,'Save',()=>{set('touch2',layout);editing=false;bar.remove();shade.remove();hud.style.cssText='';hud.hidden=was}).className='go'}
 document.addEventListener('pointerdown',e=>{const b=editing&&e.target.closest('#hud [data-k], #rl');if(!b)return;e.preventDefault();e.stopPropagation();drag=b},true);
 addEventListener('pointermove',e=>{if(!drag)return;layout.pos[drag.dataset.k||drag.id]=[Math.max(4,Math.min(96,e.clientX/innerWidth*100)),Math.max(6,Math.min(94,e.clientY/innerHeight*100))];place()});
 addEventListener('pointerup',()=>drag=null);
