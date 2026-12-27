@@ -1,6 +1,6 @@
 'use strict';
 /* NABEEL ARCADE website: Home, Leaderboard and My profile pages. */
-const APP_VERSION = '23';
+const APP_VERSION = '22';
 const $ = id => document.getElementById(id);
 const GAMES = window.ARCADE_GAMES, DIFFS = ['easy', 'normal', 'hard'], DN = { easy: 'Easy', normal: 'Normal', hard: 'Hard' };
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -26,8 +26,7 @@ const bestChips = (ov, pd, g) => DIFFS.map(d => {
   const r = pd && pd.bests.find(x => x.game_id === g.id && x.difficulty === d && x.best === b);
   return '<span>' + DN[d] + ' <b>' + b + '</b>' + (r && r.pos ? ' #' + r.pos : '') + '</span>';
 }).join('') || '<span>No scores yet</span>';
-const avatarHtml = (url, nick, cls='av') => url ? '<img class="' + cls + ' photo" src="' + esc(url) + '" alt="' + esc(nick) + ' profile picture" loading="lazy">' : '<span class="' + cls + '">' + initial(nick) + '</span>';
-const rowHtml = x => '<div class="row r' + x.pos + (x.me ? ' me' : '') + '"><span class="pos">' + x.pos + '</span>' + avatarHtml(x.avatar_url, x.nickname) + '<span class="nm">' + esc(x.nickname) + '</span><span class="v">' + x.value + '</span></div>';
+const rowHtml = x => '<div class="row r' + x.pos + (x.me ? ' me' : '') + '"><span class="pos">' + x.pos + '</span><span class="nm">' + esc(x.nickname) + '</span><span class="v">' + x.value + '</span></div>';
 
 /* ---------- Home page ---------- */
 async function viewHome() {
@@ -69,7 +68,7 @@ async function viewRanks() {
   if (!rows.length) h += '<p class="empty">No scores yet. Be the first!</p>';
   let rest = rows;
   if (rows.length >= 3) {
-    const pod = (x, k, medal) => '<div class="pod p' + k + (x.me ? ' me' : '') + '"><span class="medal">' + medal + '</span>' + avatarHtml(x.avatar_url, x.nickname) + '<b>' + esc(x.nickname) + '</b><span class="v">' + x.value + '</span></div>';
+    const pod = (x, k, medal) => '<div class="pod p' + k + (x.me ? ' me' : '') + '"><span class="medal">' + medal + '</span><span class="av">' + initial(x.nickname) + '</span><b>' + esc(x.nickname) + '</b><span class="v">' + x.value + '</span></div>';
     h += '<div class="podium">' + pod(rows[1], 2, '&#129352;') + pod(rows[0], 1, '&#129351;') + pod(rows[2], 3, '&#129353;') + '</div>'; rest = rows.slice(3);
   }
   h += rest.map(rowHtml).join('');
@@ -85,7 +84,7 @@ async function viewMe() {
   const pd = prof && prof.data, pts = pd && pd.points, cat = ov.catalog.achievements;
   const have = Object.assign({}, ov.unlocked); if (pd) (pd.unlocked || []).forEach(id => have[id] = have[id] || 1);
   const done = cat.filter(a => have[a.achievement_id]).length, nick = ov.player ? ov.player.nick : '';
-  let h = '<section class="prof">' + avatarHtml(pts && pts.avatar_url, nick, 'av big') + '<div><h1>' + esc(nick) + '</h1><p>' + (pts ? 'Rank #' + pts.pos + ' of ' + pd.players + ' players' : 'Your rank appears after your first online score') + '</p></div><button class="btn" id="rename">Change nickname</button></section>';
+  let h = '<section class="prof"><span class="av big">' + initial(nick) + '</span><div><h1>' + esc(nick) + '</h1><p>' + (pts ? 'Rank #' + pts.pos + ' of ' + pd.players + ' players' : 'Your rank appears after your first online score') + '</p></div><button class="btn" id="rename">Change nickname</button></section>';
   h += '<div class="tiles"><div class="tile"><b>' + (pts ? pts.total : '-') + '</b><small>ARCADE POINTS</small></div><div class="tile"><b>' + ov.stats.total + '</b><small>GAMES PLAYED</small></div><div class="tile"><b>' + done + '/' + cat.length + '</b><small>ACHIEVEMENTS</small></div></div>';
   const rowsB = [];
   for (const g of GAMES) for (const d of DIFFS) {
