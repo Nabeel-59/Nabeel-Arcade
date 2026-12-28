@@ -167,15 +167,21 @@ addEventListener('keydown',e=>{if(state==='play'&&MAP[e.code]){e.preventDefault(
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b)b.blur()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')show('paused')});
 reset();menu();
 (()=>{const panel=$('loading'),bar=$('loadbar'),pct=$('loadpct'),status=$('loadstatus'),bg=$('loading-bg');
-const images=Object.values(IMG),audioFiles=['Deployment_Ready.mp3','Jungle_Infiltration.mp3','Dune_Run.mp3','Anvil_Loop.mp3','Crimson_Dusk_Assault.mp3','Rotor_Pursuit.mp3','Dune_Demon.mp3','Molten_Mech_Arena.mp3','Fortress_Breaker.mp3','epilogue_credits.mp3','gun_m16.mp3','gun_hmg.mp3','gun_shotgun.mp3','gun_smg.mp3','gun_flame.mp3','gun_rpg.mp3','explosion.mp3','knife_slash.mp3','reload.mp3','boss_heli_rotor.mp3','soldier_alert.mp3','soldier_alert2.mp3','soldier_hurt.mp3','soldier_hurt2.mp3','soldier_death.mp3','officer_whistle.mp3','soldier_panic.mp3','soldier_panic2.mp3','sfx/pickup.mp3','sfx/pin.mp3','voices/voice_zubair_start.mp3','voices/voice_zubair_boss.mp3','voices/voice_nabeel_start.mp3','voices/voice_nabeel_boss.mp3','voices/voice_zaka_start.mp3','voices/voice_zaka_win.mp3','voices/voice_daniyal_start.mp3','voices/voice_daniyal_lowhp.mp3','voices/voice_usman_m1_intro.mp3','voices/voice_usman_m1_flee.mp3','voices/voice_usman_finale.mp3','voices/voice_bug_intro.mp3','voices/voice_bug_phase2.mp3','voices/voice_bug_defeat.mp3'];
-let done=0,failed=0,started=false;const total=images.length+audioFiles.length+1;
-const update=()=>{const n=Math.min(100,Math.round(done/Math.max(1,total)*100));if(bar)bar.style.width=n+'%';if(pct)pct.textContent=n+'%';if(status)status.textContent=failed?'Finishing available assets…':'Loading images and audio…'};
-const finish=()=>{if(started)return;started=true;if(bar)bar.style.width='100%';if(pct)pct.textContent='100%';if(status)status.textContent=failed?'Ready (some optional assets unavailable)':'Ready';setTimeout(()=>{if(panel){panel.classList.add('ready');setTimeout(()=>panel.remove(),700)}requestAnimationFrame(loop)},180)};
+const images=Object.values(IMG),essentialAudio='Deployment_Ready.mp3';
+let done=0,failed=0,started=false;
+const total=images.length+1+(bg?1:0);
+const update=()=>{const n=Math.min(100,Math.round(done/Math.max(1,total)*100));if(bar)bar.style.width=n+'%';if(pct)pct.textContent=n+'%';if(status)status.textContent=failed?'Finishing required assets…':'Loading game artwork…'};
+const finish=()=>{if(started)return;started=true;if(bar)bar.style.width='100%';if(pct)pct.textContent='100%';if(status)status.textContent=failed?'Ready (some artwork unavailable)':'Ready';setTimeout(()=>{if(panel){panel.classList.add('ready');setTimeout(()=>panel.remove(),700)}requestAnimationFrame(loop)},120)};
 const settle=ok=>{if(started)return;done++;if(!ok)failed++;update();if(done>=total)finish()};
-if(bg){if(bg.complete)settle(bg.naturalWidth>0);else{bg.addEventListener('load',()=>settle(true),{once:true});bg.addEventListener('error',()=>settle(false),{once:true})}}else settle(false);
-images.forEach(im=>{if(im.complete){settle(im.naturalWidth>0);return}im.addEventListener('load',()=>settle(true),{once:true});im.addEventListener('error',()=>settle(false),{once:true})});
-audioFiles.forEach(path=>{const el=new Audio();el.preload='auto';el.src='assets/audio/'+path;let doneOne=false;const end=ok=>{if(doneOne)return;doneOne=true;el.removeEventListener('loadeddata',loaded);el.removeEventListener('error',errored);settle(ok)};const loaded=()=>end(true),errored=()=>end(false);el.addEventListener('loadeddata',loaded,{once:true});el.addEventListener('error',errored,{once:true});el.load();if(el.readyState>=2)end(true)});
+if(bg){if(bg.complete)settle(bg.naturalWidth>0);else{bg.addEventListener('load',()=>settle(true),{once:true});bg.addEventListener('error',()=>settle(false),{once:true})}}
+images.forEach(im=>{if(im.complete)settle(im.naturalWidth>0);else{im.addEventListener('load',()=>settle(true),{once:true});im.addEventListener('error',()=>settle(false),{once:true})}});
 update();
-// Failsafe: mark requests that never produce a load/error event as unavailable, then release the game.
-setTimeout(()=>{if(!started){const pending=total-done;done=total;failed+=pending;update();finish()}},45000);
+// Only menu music blocks startup. Mission tracks, voices and combat effects load when requested.
+const menu=new Audio();menu.preload='auto';menu.src='assets/audio/'+essentialAudio;
+let audioDone=false;const audioFinish=ok=>{if(audioDone)return;audioDone=true;settle(ok)};
+menu.addEventListener('canplaythrough',()=>audioFinish(true),{once:true});
+menu.addEventListener('error',()=>audioFinish(false),{once:true});
+menu.load();if(menu.readyState>=3)audioFinish(true);
+setTimeout(()=>audioFinish(false),8000);
+setTimeout(()=>{if(!started){done=total;failed++;update();finish()}},12000);
 })();
