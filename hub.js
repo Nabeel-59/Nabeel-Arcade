@@ -1,6 +1,6 @@
 'use strict';
 /* NABEEL ARCADE website: Home, Leaderboard and My profile pages. */
-const APP_VERSION = '22';
+const APP_VERSION = '23';
 const $ = id => document.getElementById(id);
 const GAMES = window.ARCADE_GAMES, DIFFS = ['easy', 'normal', 'hard'], DN = { easy: 'Easy', normal: 'Normal', hard: 'Hard' };
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -155,7 +155,7 @@ async function viewMe() {
   const pd = prof && prof.data, pts = pd && pd.points, cat = ov.catalog.achievements;
   const have = Object.assign({}, ov.unlocked); if (pd) (pd.unlocked || []).forEach(id => have[id] = have[id] || 1);
   const done = cat.filter(a => have[a.achievement_id]).length, nick = ov.player ? ov.player.nick : '';
-  let h = '<section class="prof"><span class="av big">' + initial(nick) + '</span><div><h1>' + esc(nick) + '</h1><p>' + (pts ? 'Rank #' + pts.pos + ' of ' + pd.players + ' players' : 'Your rank appears after your first online score') + '</p></div><button class="btn" id="rename">Change nickname</button></section>';
+  let h = '<section class="prof"><span class="av big">' + initial(nick) + '</span><div><h1>' + esc(nick) + '</h1><p>' + (pts ? 'Rank #' + pts.pos + ' of ' + pd.players + ' players' : 'Your rank appears after your first online score') + '</p></div><button class="btn" id="rename">Change nickname</button><button class="btn alt" id="logout">Log out</button></section>';
   h += '<div class="tiles"><div class="tile"><b>' + (pts ? pts.total : '-') + '</b><small>ARCADE POINTS</small></div><div class="tile"><b>' + ov.stats.total + '</b><small>GAMES PLAYED</small></div><div class="tile"><b>' + done + '/' + cat.length + '</b><small>ACHIEVEMENTS</small></div></div>';
   const rowsB = [];
   for (const g of GAMES) for (const d of DIFFS) {
@@ -184,7 +184,7 @@ function setTab(t) {
   if (location.hash !== h) history.pushState(null, '', h);
   render(true);
 }
-document.addEventListener('click', e => {
+document.addEventListener('click', async e => {
   const t = e.target.closest('a[data-t],button,[data-scroll]'); if (!t) return;
   if (t.dataset.t) { e.preventDefault(); setTab(t.dataset.t); }
   else if (t.dataset.scroll) { const el = $(t.dataset.scroll); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
@@ -192,6 +192,7 @@ document.addEventListener('click', e => {
   else if (t.dataset.b) { sel.game = t.dataset.b; render(); }
   else if (t.dataset.d) { sel.diff = t.dataset.d; render(); }
   else if (t.id === 'rename') openReg('Choose a new nickname.');
+  else if (t.id === 'logout') {if(confirm('Log out of Nabeel Arcade on this device? Your profile and scores will stay safe.')){await Arcade.signOut();me=null;window.__arcadeSignedIn=false;openReg('You have been logged out. Sign in again to play online.');render();}}
   else if (t.id === 'install' && installEvent) { installEvent.prompt(); installEvent = null; $('install').hidden = true; }
 });
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; $('install').hidden = false; });
@@ -199,9 +200,9 @@ addEventListener('appinstalled', () => { $('install').hidden = true; toast('Arca
 
 /* ---------- registration ---------- */
 function openReg(msg, err) {
-  $('regMsg').textContent = msg || 'Pick a nickname. Your friends will see it on the leaderboard.';
-  $('regErr').hidden = !err; $('regErr').textContent = err || ''; $('nick').value = me ? me.nick : ''; $('reg').hidden = false; $('nick').focus();
+  $('regMsg').textContent=msg||'Sign in with Google to create your Arcade account.';$('regErr').hidden=!err;$('regErr').textContent=err||'';const signed=!!window.__arcadeSignedIn;$('googleGo').hidden=signed;$('nickArea').hidden=!signed;$('privacyNotice').hidden=signed;$('nick').value=me?me.nick:'';$('reg').hidden=false;if(signed)$('nick').focus();
 }
+$('googleGo').onclick=async()=>{const b=$('googleGo');b.disabled=true;b.textContent='Connecting to Google...';const r=await Arcade.signIn();if(r.error){b.disabled=false;b.textContent='Continue with Google';toast('Google sign-in could not start. Check Google provider settings.');}};
 $('regGo').onclick = async () => {
   const n = $('nick').value.trim(), e = $('regErr');
   if (!/^[A-Za-z0-9_ ]{3,16}$/.test(n)) { e.textContent = 'Use 3 to 16 letters, numbers, spaces or underscores.'; e.hidden = false; return; }
@@ -261,7 +262,6 @@ addEventListener('arcade-sync', later); addEventListener('online', later); addEv
 
 /* ---------- start ---------- */
 (async function start() {
-  me = await Arcade.getPlayer().catch(() => null);
-  if (!me) openReg();
+  try{await Arcade.initAuth();const session=await Arcade.getSession();window.__arcadeSignedIn=!!session;me=session?await Arcade.restorePlayer():null;}catch(e){me=null;}if(!me)openReg();
   render(true);
 })();
