@@ -13,6 +13,77 @@ function toast(msg, cls) {
   const d = document.createElement('div'); d.textContent = msg; if (cls) d.className = cls; $('toast').appendChild(d);
   setTimeout(() => d.remove(), 3600);
 }
+
+/* ---------- browser alerts ---------- */
+function paintNotifyButton() {
+  const b = $('notify');
+  if (!b) return;
+  if (!('Notification' in window)) {
+    b.textContent = 'Alerts unavailable'; b.disabled = true;
+    b.title = 'This browser does not support notifications.';
+    return;
+  }
+  b.disabled = false;
+  if (Notification.permission === 'granted') {
+    b.textContent = 'Alerts enabled'; b.classList.add('on');
+    b.title = 'Achievement alerts are enabled in this browser.';
+  } else if (Notification.permission === 'denied') {
+    b.textContent = 'Alerts blocked'; b.classList.remove('on');
+    b.title = 'Allow notifications for this site in your browser settings.';
+  } else {
+    b.textContent = 'Enable alerts'; b.classList.remove('on');
+    b.title = 'Allow Nabeel Arcade to show achievement notifications.';
+  }
+}
+async function sendBrowserAlert(title, body, tag) {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  try {
+    if ('serviceWorker' in navigator) {
+      const reg = await navigator.serviceWorker.ready;
+      if (reg && reg.showNotification) {
+        await reg.showNotification(title, { body, icon: 'art/icon-192.png', badge: 'art/icon-192.png', tag });
+        return;
+      }
+    }
+    new Notification(title, { body, icon: 'art/icon-192.png', tag });
+  } catch (_) { /* Browser or device may suppress notifications. */ }
+}
+async function enableAlerts() {
+  const b = $('notify');
+  if (!('Notification' in window)) {
+    toast('This browser does not support notifications.');
+    paintNotifyButton();
+    return;
+  }
+  if (Notification.permission === 'denied') {
+    toast('Alerts are blocked. Allow notifications for this site in browser settings.');
+    paintNotifyButton();
+    return;
+  }
+  if (Notification.permission === 'granted') {
+    paintNotifyButton();
+    toast('Achievement alerts are already enabled.');
+    return;
+  }
+  if (b) { b.disabled = true; b.textContent = 'Please allow...'; }
+  try {
+    const permission = await Notification.requestPermission();
+    paintNotifyButton();
+    if (permission === 'granted') {
+      toast('Alerts enabled! You will receive achievement alerts while the arcade is active.');
+      await sendBrowserAlert('Nabeel Arcade', 'Achievement alerts are now enabled on this device.', 'arcade-alerts-enabled');
+    } else if (permission === 'denied') {
+      toast('Notifications were blocked. You can allow them in browser site settings.');
+    } else {
+      toast('Notification permission was not granted.');
+    }
+  } catch (_) {
+    paintNotifyButton();
+    toast('Could not enable notifications in this browser.');
+  }
+}
+$('notify').addEventListener('click', enableAlerts);
+paintNotifyButton();
 const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' days ago'; };
 const initial = n => esc((n || '?').trim().charAt(0).toUpperCase());
 async function paintChip() {
@@ -175,7 +246,13 @@ addEventListener('message', async e => {
 /* ---------- achievements, sync and connection events ---------- */
 addEventListener('arcade-unlocked', async e => {
   const cat = (await Arcade.overview()).catalog.achievements;
-  (e.detail || []).forEach((id, i) => { const a = cat.find(x => x.achievement_id === id); if (a) setTimeout(() => toast(a.icon + ' Achievement: ' + a.title, 'ach'), 900 + i * 1200); });
+  (e.detail || []).forEach((id, i) => {
+    const a = cat.find(x => x.achievement_id === id);
+    if (a) {
+      setTimeout(() => toast(a.icon + ' Achievement: ' + a.title, 'ach'), 900 + i * 1200);
+      sendBrowserAlert('Achievement unlocked: ' + a.title, 'You earned a new Nabeel Arcade achievement!', 'arcade-achievement-' + id);
+    }
+  });
 });
 setInterval(() => { if (navigator.onLine && $('play').hidden && $('reg').hidden) render(); }, 45000);   /* keep rankings fresh */
 let timer = null;
