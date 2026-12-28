@@ -8,7 +8,13 @@ const Arcade = (() => {
   const DEFAULT_API = 'https://pfbpcsczsggbxifabvwm.supabase.co/functions/v1/arcade-api';
   const VAPID_PUBLIC_KEY = 'BAhIrO6CegtyWMvLb15HZRA7ihtmZYwx2wAYCt3rIRDKRhIBDl_q04r-VQR52QX0DT1SyX7u29dxEo_RstR30uc';
   const API = () => (window.ARCADE_CONFIG || {}).API_URL || DEFAULT_API;
-  let dbp = null;
+  let dbp=null,authClient=null;
+  function auth(){if(authClient)return authClient;const cfg=window.ARCADE_CONFIG||{};if(!window.supabase||!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY)throw new Error('Google sign-in is not configured.');authClient=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});return authClient;}
+  async function initAuth(){const c=auth(),{data}=await c.auth.getSession();c.auth.onAuthStateChange((_e,s)=>{window.__arcadeSignedIn=!!s;});return data.session||null;}
+  async function getSession(){const {data}=await auth().auth.getSession();return data.session||null;}
+  async function signIn(){return auth().auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,scopes:'openid email profile'}});}
+  async function signOut(){await auth().auth.signOut();await setMeta('player',null);}
+  async function resetLegacyLocal(){if(await getMeta('rebirthLocalV1'))return;const db=await open();await new Promise((resolve,reject)=>{const t=db.transaction(['meta','runs','cache'],'readwrite');t.objectStore('meta').clear();t.objectStore('runs').clear();t.objectStore('cache').clear();t.oncomplete=resolve;t.onerror=t.onabort=()=>reject(t.error);});await setMeta('rebirthLocalV1',true);}
   function open() {
     if (dbp) return dbp;
     dbp = new Promise((res, rej) => {
@@ -42,7 +48,8 @@ const Arcade = (() => {
 
   async function api(body) {
     if (!API()) throw new Error('no api');
-    const r = await fetch(API(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const session=await getSession().catch(()=>null),headers={'Content-Type':'application/json'};if(session?.access_token)headers.Authorization='Bearer '+session.access_token;
+    const r=await fetch(API(),{method:'POST',headers,body:JSON.stringify(body)});
     let json = {}; try { json = await r.json(); } catch (e) {}
     return { ok: r.ok, status: r.status, json };
   }
@@ -107,19 +114,8 @@ const Arcade = (() => {
 
   /* ----- player ----- */
   const getPlayer = () => getMeta('player');
-  async function register(nickname) {
-    const old = await getPlayer(), pid = (old && old.pid) || uuid();
-    if (API() && navigator.onLine) {
-      try {
-        const r = await api({ action: 'register', player_id: pid, nickname });
-        if (r.status === 409) return { ok: false, error: 'That nickname is taken. Choose another one.' };
-        if (r.status === 400) return { ok: false, error: 'Use 3 to 16 letters, numbers, spaces or underscores.' };
-      } catch (e) { /* offline: checked later */ }
-    }
-    await setMeta('player', { pid, nick: nickname });
-    sync();
-    return { ok: true };
-  }
+  async function register(nickname){if(!navigator.onLine)return{ok:false,error:'Connect to the internet to create your account.'};if(!await getSession())return{ok:false,error:'Sign in with Google first.'};const r=await api({action:'register',nickname});if(!r.ok)return{ok:false,error:r.json.error==='nickname_taken'?'That nickname is taken. Choose another one.':'Could not create your account. Please try again.'};await setMeta('player',{pid:r.json.player.player_id,nick:r.json.player.nickname});sync();return{ok:true};}
+  async function restorePlayer(){const session=await getSession();if(!session){await setMeta('player',null);return null;}await resetLegacyLocal();const r=await api({action:'me'});if(!r.ok||!r.json.player){await setMeta('player',null);return null;}const p={pid:r.json.player.player_id,nick:r.json.player.nickname};await setMeta('player',p);return p;}
 
   /* ----- achievements (live list from the database, or the bundled copy) ----- */
   async function catalog() {
@@ -154,8 +150,7 @@ const Arcade = (() => {
   }
 
   /* ----- plays ----- */
-  async function recordRun(game_id, difficulty, score) {
-    await tx('runs', 'readwrite', s => s.put({ submission_id: uuid(), game_id, difficulty, score, created_at: new Date().toISOString(), status: 'pending' }));
+  async function recordRun(game_id,difficulty,score){const session=await getSession().catch(()=>null);await tx('runs','readwrite',s=>s.put({submission_id:uuid(),game_id,difficulty,score,created_at:new Date().toISOString(),status:'pending',owner_id:session?.user?.id||null}));
     const fresh = await checkLocal();
     if (fresh.length) emit('arcade-unlocked', fresh);
     emit('arcade-sync', {});
@@ -171,8 +166,8 @@ const Arcade = (() => {
     if (!API() || !navigator.onLine || busy) return;
     busy = true;
     try {
-      const me = await getPlayer(); if (!me) { busy = false; return; }
-      let pend = (await allRuns()).filter(r => r.status === 'pending').sort((a, b) => a.created_at.localeCompare(b.created_at));
+      const me=await getPlayer(),session=await getSession();if(!me||!session){busy=false;return;}
+      let pend=(await allRuns()).filter(r=>r.status==='pending'&&r.owner_id===session.user.id).sort((a,b)=>a.created_at.localeCompare(b.created_at));
       let first = true;
       while (pend.length || first) {
         first = false;
@@ -224,5 +219,5 @@ const Arcade = (() => {
     const [runs, cat, have, me, last] = await Promise.all([allRuns(), catalog(), unlockedMap(), getPlayer(), getMeta('lastSync')]);
     return { stats: stats(runs), catalog: cat, unlocked: have, player: me, pending: runs.filter(r => r.status === 'pending').length, lastSync: last || 0, hasApi: !!API() };
   }
-  return { register, getPlayer, recordRun, sync, board, profile, overview, pendingCount, refreshCatalog, enablePush, disablePush, uploadAvatar, removeAvatar, hasApi: () => !!API() };
+  return { register, getPlayer, initAuth, getSession, signIn, signOut, restorePlayer, recordRun, sync, board, profile, overview, pendingCount, refreshCatalog, enablePush, disablePush, uploadAvatar, removeAvatar, hasApi: () => !!API() };
 })();
