@@ -48,11 +48,11 @@
   <div class="box">
     <img class="studio-mark big" src="art/studio-icon.svg" alt="Nabeel Arcade studio logo">
     <h2>Welcome to Nabeel Arcade</h2>
-    <p id="regMsg">Pick a nickname. Your friends will see it on the leaderboard.</p>
-    <input id="nick" maxlength="16" autocomplete="off" placeholder="Your nickname" aria-label="Nickname">
-    <p id="regErr" class="err" hidden></p>
-    <button id="regGo" class="btn">Let's play</button>
-    <p class="small">No email or password needed. On the same phone and browser you stay signed in.</p>
+    <p id="regMsg">Sign in with Google to create your Arcade account.</p>
+    <div id="privacyNotice" class="panel" style="text-align:left;margin:14px 0"><h3>Your privacy matters</h3><p class="small">Google is used only to verify your identity and keep one Arcade account per player. We never see or store your Google password, and we do not access Gmail, contacts or Drive. We request only basic sign-in details. Your Arcade nickname, scores and achievements are used for your player profile and leaderboard. You can log out any time.</p></div>
+    <button id="googleGo" class="btn">Continue with Google</button>
+    <div id="nickArea" hidden><p>Choose your new Arcade nickname. Your friends will see this on the leaderboard.</p><input id="nick" maxlength="16" autocomplete="off" placeholder="Your nickname" aria-label="Nickname"><p id="regErr" class="err" hidden></p><button id="regGo" class="btn">Let's play</button></div>
+    <p class="small">Offline games remain playable. Sign-in is needed for your online profile and leaderboard.</p>
   </div>
 </section>
 
@@ -64,6 +64,7 @@
 </section>
 
 <script src="shell.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script src="games.js"></script>
 <script src="arcade.js"></script>
