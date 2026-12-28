@@ -14,7 +14,13 @@ const Arcade = (() => {
   async function getSession(){const {data}=await auth().auth.getSession();return data.session||null;}
   async function signIn(){return auth().auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,scopes:'openid email profile'}});}
   async function signOut(){await auth().auth.signOut();await setMeta('player',null);}
-  async function resetLegacyLocal(){if(await getMeta('rebirthLocalV1'))return;const db=await open();await new Promise((resolve,reject)=>{const t=db.transaction(['meta','runs','cache'],'readwrite');t.objectStore('meta').clear();t.objectStore('runs').clear();t.objectStore('cache').clear();t.oncomplete=resolve;t.onerror=t.onabort=()=>reject(t.error);});await setMeta('rebirthLocalV1',true);}
+  async function resetLegacyLocal(userId){
+    if(!userId)throw new Error('Google identity missing.');
+    if(await getMeta('localOwnerId')===userId)return;
+    const db=await open();
+    await new Promise((resolve,reject)=>{const t=db.transaction(['meta','runs','cache'],'readwrite');t.objectStore('meta').clear();t.objectStore('runs').clear();t.objectStore('cache').clear();t.oncomplete=resolve;t.onerror=t.onabort=()=>reject(t.error);});
+    await setMeta('rebirthLocalV1',true);await setMeta('localOwnerId',userId);
+  }
   function open() {
     if (dbp) return dbp;
     dbp = new Promise((res, rej) => {
@@ -115,7 +121,7 @@ const Arcade = (() => {
   /* ----- player ----- */
   const getPlayer = () => getMeta('player');
   async function register(nickname){if(!navigator.onLine)return{ok:false,error:'Connect to the internet to create your account.'};if(!await getSession())return{ok:false,error:'Sign in with Google first.'};const r=await api({action:'register',nickname});if(!r.ok)return{ok:false,error:r.json.error==='nickname_taken'?'That nickname is taken. Choose another one.':'Could not create your account. Please try again.'};await setMeta('player',{pid:r.json.player.player_id,nick:r.json.player.nickname});sync();return{ok:true};}
-  async function restorePlayer(){const session=await getSession();if(!session){await setMeta('player',null);return null;}await resetLegacyLocal();const r=await api({action:'me'});if(!r.ok||!r.json.player){await setMeta('player',null);return null;}const p={pid:r.json.player.player_id,nick:r.json.player.nickname};await setMeta('player',p);return p;}
+  async function restorePlayer(){const session=await getSession();if(!session){await setMeta('player',null);return null;}await resetLegacyLocal(session.user.id);const r=await api({action:'me'});if(!r.ok||!r.json.player){await setMeta('player',null);return null;}const p={pid:r.json.player.player_id,nick:r.json.player.nickname};await setMeta('player',p);return p;}
 
   /* ----- achievements (live list from the database, or the bundled copy) ----- */
   async function catalog() {
