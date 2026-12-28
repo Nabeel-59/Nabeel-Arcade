@@ -133,7 +133,7 @@ async function viewRanks() {
     (sel.game !== 'arcade' ? '<div class="fl">DIFFICULTY</div><div class="pills">' + DIFFS.map(d => '<button data-d="' + d + '" class="' + (sel.diff === d ? 'on' : '') + '">' + DN[d] + '</button>').join('') + '</div>' : '') + '</div><div class="board"><div class="sec" style="margin-top:0"><h2>' + esc(title) + '</h2></div>';
   if (!Arcade.hasApi()) return h + '<p class="empty">The online leaderboard is not switched on yet.<br>Ask Nabeel to finish the setup.</p></div></div>';
   const r = await Arcade.board(sel.game, sel.game === 'arcade' ? undefined : sel.diff);
-  if (!r || r.failed) return h + '<p class="empty">' + (r && r.failed ? 'The server is not answering right now.<br>This page will refresh by itself.' : 'Go online once to load the leaderboard.') + '</p></div></div>';
+  if (!r || r.failed) return h + '<p class="empty">' + (r && r.failed ? 'The server is not answering right now.' : (navigator.onLine ? 'Loading leaderboard…' : 'Go online once to load the leaderboard.')) + '</p></div></div>';
   const rows = r.data.rows || [];
   if (sel.game === 'arcade') h += '<p class="note" style="text-align:left">Points = position points on every board (1st = 10 ... 10th = 1) + 5 per achievement.</p>';
   if (!rows.length) h += '<p class="empty">No scores yet. Be the first!</p>';
@@ -255,10 +255,11 @@ addEventListener('arcade-unlocked', async e => {
     }
   });
 });
-setInterval(() => { if (navigator.onLine && $('play').hidden && $('reg').hidden) render(); }, 45000);   /* keep rankings fresh */
+/* Cache-first requests refresh stale data quietly; no full-screen 45s rerender. */
 let timer = null;
 function later() { clearTimeout(timer); timer = setTimeout(() => { paintChip(); if ($('play').hidden && $('reg').hidden) render(); }, 400); }
 addEventListener('arcade-sync', later); addEventListener('online', later); addEventListener('offline', later);
+addEventListener('arcade-data-updated', () => { if ($('play').hidden && $('reg').hidden) render(); });
 
 /* ---------- start ---------- */
 (async function start() {
