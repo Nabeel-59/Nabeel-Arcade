@@ -205,13 +205,21 @@ const Arcade = (() => {
   addEventListener('load', () => { refreshCatalog(); sync(); });
 
   /* ----- rankings and profile: fresh from the server, or the last saved copy when offline ----- */
+  const refreshes = new Map();
+  function refreshCached(key, body) {
+    if (!API() || !navigator.onLine || refreshes.has(key)) return refreshes.get(key);
+    const task = (async () => {
+      try { const r = await api(body); if (r.ok) { await setCache(key, r.json); emit('arcade-data-updated', { key }); return true; } }
+      catch (e) {}
+      return false;
+    })().finally(() => refreshes.delete(key));
+    refreshes.set(key, task); return task;
+  }
   async function cached(key, body) {
-    let failed = false;
-    if (API() && navigator.onLine) {
-      try { const r = await api(body); if (r.ok) { await setCache(key, r.json); return { data: r.json, t: Date.now(), live: true }; } failed = true; } catch (e) { failed = true; }
-    }
     const c = await getCache(key).catch(() => null);
-    return c ? { data: c.v, t: c.t, live: false } : (failed ? { data: null, t: 0, live: false, failed: true } : null);
+    if (c) { if (Date.now() - c.t > 60000) refreshCached(key, body); return { data: c.v, t: c.t, live: false, refreshing: Date.now() - c.t > 60000 }; }
+    if (API() && navigator.onLine) { refreshCached(key, body); return null; }
+    return null;
   }
   async function board(game_id, difficulty) {
     const me = await getPlayer();
