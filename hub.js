@@ -218,7 +218,7 @@ addEventListener('arcade-nick-conflict', () => openReg('Your nickname was taken 
 /* ---------- playing a game ---------- */
 function openGame(id) {
   const g = GAMES.find(x => x.id === id); if (!g || !me) return;
-  $('ptitle').textContent = g.title; $('frame').src = g.path + '?hub=1&nick=' + encodeURIComponent(me.nick); $('play').hidden = false;
+  $('frame').src = g.path + '?hub=1&nick=' + encodeURIComponent(me.nick); $('play').hidden = false;
   widen(g.path); document.body.style.overflow = 'hidden'; history.pushState({ game: id }, '');
 }
 // on a laptop or desktop, Operation Mayhem uses the whole window instead of the phone-shaped box
@@ -233,7 +233,7 @@ function widen(path) {
 }
 function closeGame() { $('play').hidden = true; $('frame').src = 'about:blank'; document.body.style.overflow = ''; render(); Arcade.sync(); }
 addEventListener('popstate', () => { if (!$('play').hidden) { closeGame(); return; } tab = routeTab(); render(true); });
-addEventListener('keydown', e => { if (e.key === 'Escape' && !$('play').hidden) $('back').click(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('play').hidden) { e.preventDefault(); if (history.state && history.state.game) history.back(); else closeGame(); } });
 addEventListener('message', async e => {
   const d = e.data;
   if (!d || e.source !== $('frame').contentWindow) return;
