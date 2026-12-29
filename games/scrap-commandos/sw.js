@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='mayhem-offline-assets-v2';
+const CACHE='mayhem-offline-assets-v3';
 self.addEventListener('install',event=>{event.waitUntil(self.skipWaiting())});
 self.addEventListener('activate',event=>{event.waitUntil(self.clients.claim())});
 self.addEventListener('fetch',event=>{

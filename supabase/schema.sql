@@ -52,6 +52,13 @@ create table if not exists public.unlocked (
   unlocked_at    timestamptz not null default now(),
   primary key (player_id, achievement_id)
 );
+create table if not exists public.game_progress (
+  player_id uuid not null references public.players(player_id) on delete cascade,
+  game_id text not null check (game_id = 'scrap-commandos'),
+  progress jsonb not null default '{"version":1,"unlocked":0,"best":{"easy":0,"normal":0,"hard":0}}'::jsonb,
+  updated_at timestamptz not null default now(),
+  primary key (player_id, game_id)
+);
 
 -- ===== Lock every table: browsers can NOT read or write them directly =====
 alter table public.players      enable row level security;
@@ -59,6 +66,7 @@ alter table public.games        enable row level security;
 alter table public.plays        enable row level security;
 alter table public.achievements enable row level security;
 alter table public.unlocked     enable row level security;
+alter table public.game_progress enable row level security;
 
 -- ===== Views used by the Edge Function =====
 -- Each player's best score on each board, with their position (ties share a position)
@@ -87,7 +95,7 @@ create or replace view public.arcade_points as
   ) t;
 
 revoke all on public.board_best, public.player_stats, public.arcade_points from anon, authenticated;
-revoke all on public.players, public.games, public.plays, public.achievements, public.unlocked from anon, authenticated;
+revoke all on public.players, public.games, public.plays, public.achievements, public.unlocked, public.game_progress from anon, authenticated;
 
 -- ===== Let the SERVER (Edge Function) use the tables =====
 -- New Supabase projects do not give the server role access automatically, so we do it here.

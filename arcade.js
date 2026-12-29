@@ -155,6 +155,14 @@ const Arcade = (() => {
     return fresh;
   }
 
+  /* ----- account-bound Operation Mayhem campaign progress ----- */
+  const gameProgressKey = owner => 'gameProgress:scrap-commandos:' + owner;
+  const cleanGameProgress = p => { const out={version:1,unlocked:Math.max(0,Math.min(3,Number.isInteger(p?.unlocked)?p.unlocked:0)),best:{}}; for(const d of ['easy','normal','hard'])out.best[d]=Math.max(0,Math.min(30000,Number.isInteger(p?.best?.[d])?p.best[d]:0)); return out; };
+  const mergeGameProgress = (a,b) => { a=cleanGameProgress(a||{});b=cleanGameProgress(b||{});const out={version:1,unlocked:Math.max(a.unlocked,b.unlocked),best:{}};for(const d of ['easy','normal','hard'])out.best[d]=Math.max(a.best[d],b.best[d]);return out; };
+  async function syncGameProgress(owner){if(!navigator.onLine)return false;const session=await getSession().catch(()=>null),player=await getPlayer();if(!session||!player||session.user.id!==owner)return false;const key=gameProgressKey(owner),local=cleanGameProgress(await getMeta(key).catch(()=>null)||{});try{const r=await api({action:'game-progress',progress:local});if(!r.ok||!r.json.progress)return false;await setMeta(key,mergeGameProgress(local,r.json.progress));return true}catch(e){return false}}
+  async function loadGameProgress(){const session=await getSession().catch(()=>null),player=await getPlayer();if(!session||!player)return null;const owner=session.user.id,key=gameProgressKey(owner);let local=cleanGameProgress(await getMeta(key).catch(()=>null)||{});if(navigator.onLine){await syncGameProgress(owner);local=cleanGameProgress(await getMeta(key).catch(()=>null)||local)}return {...local,ownerId:owner}}
+  async function saveGameProgress(progress){const session=await getSession().catch(()=>null),player=await getPlayer();if(!session||!player)return {ok:false,error:'Account not ready'};const owner=session.user.id,key=gameProgressKey(owner),current=cleanGameProgress(await getMeta(key).catch(()=>null)||{}),merged=mergeGameProgress(current,progress);await setMeta(key,merged);if(navigator.onLine)await syncGameProgress(owner);return {ok:true,progress:merged}}
+
   /* ----- plays ----- */
   async function recordRun(game_id,difficulty,score){const session=await getSession().catch(()=>null);await tx('runs','readwrite',s=>s.put({submission_id:uuid(),game_id,difficulty,score,created_at:new Date().toISOString(),status:'pending',owner_id:session?.user?.id||null}));
     const fresh = await checkLocal();
@@ -199,9 +207,9 @@ const Arcade = (() => {
     emit('arcade-sync', {});
   }
   /* automatic background sync: when the game opens, when internet returns, when you come back to the page, and every 30 seconds while plays are waiting */
-  setInterval(() => { if (navigator.onLine) pendingCount().then(n => { if (n) sync(); }); }, 30000);
-  addEventListener('online', sync);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sync(); });
+  setInterval(() => { if (navigator.onLine) { pendingCount().then(n => { if (n) sync(); }); getSession().then(s => { if (s) syncGameProgress(s.user.id); }).catch(()=>{}); } }, 30000);
+  addEventListener('online', () => { sync(); getSession().then(s => { if (s) syncGameProgress(s.user.id); }).catch(()=>{}); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { sync(); getSession().then(s => { if (s) syncGameProgress(s.user.id); }).catch(()=>{}); } });
   addEventListener('load', () => { refreshCatalog(); sync(); });
 
   /* ----- rankings and profile: fresh from the server, or the last saved copy when offline ----- */
@@ -233,5 +241,5 @@ const Arcade = (() => {
     const [runs, cat, have, me, last] = await Promise.all([allRuns(), catalog(), unlockedMap(), getPlayer(), getMeta('lastSync')]);
     return { stats: stats(runs), catalog: cat, unlocked: have, player: me, pending: runs.filter(r => r.status === 'pending').length, lastSync: last || 0, hasApi: !!API() };
   }
-  return { register, getPlayer, initAuth, getSession, signIn, signOut, restorePlayer, recordRun, sync, board, profile, overview, pendingCount, refreshCatalog, enablePush, disablePush, uploadAvatar, removeAvatar, hasApi: () => !!API() };
+  return { register, getPlayer, initAuth, getSession, signIn, signOut, restorePlayer, recordRun, sync, board, profile, overview, pendingCount, refreshCatalog, enablePush, disablePush, uploadAvatar, removeAvatar, loadGameProgress, saveGameProgress, hasApi: () => !!API() };
 })();
