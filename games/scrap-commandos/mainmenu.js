@@ -37,7 +37,8 @@ function audio(){open('AUDIO',box=>{
  for(const n of['SFX','MUSIC','DIALOGUE']){const src=menuEl.querySelector('input[data-v="'+n+'"]');if(!src)continue;const l=el('p',box,n+' volume '),r=el('input',l);Object.assign(r,{type:'range',min:0,max:1,step:.05,value:src.value});
   r.oninput=()=>{src.value=r.value;src.dispatchEvent(new Event('input'));if(n==='SFX')window.VOL=+r.value};r.onchange=()=>sfx('ping')}})}
 function credits(){open('THE FOUR: OPERATION MAYHEM',box=>{for(const t of['Developed by Nabeel Studio (Muhammad Nabeel)','Story and design: the Valdoria storyline and Project TITAN, by Nabeel Studio','Heroes: Zubair, Nabeel, Zaka Ullah, Daniyal','Villains: Usman and Commander Bug'])el('p',box,t)})}
-const items=[['PLAY',start],['MISSIONS',missions],['HEROES',heroes],['CONTROLS',controls],['AUDIO',audio],['CREDITS',credits]].map(([name,fn],i)=>{
+const exitArcade=()=>{if(/[?&]hub=1/.test(location.search))parent.postMessage({arcade:'exit-game'},'*');else location.href='../../'};
+const items=[['PLAY',start],['MISSIONS',missions],['HEROES',heroes],['CONTROLS',controls],['AUDIO',audio],['CREDITS',credits],['EXIT ARCADE',exitArcade]].map(([name,fn],i)=>{
  const b=el('button',mm,name,()=>{sel=i;paint();sfx('pickup');fn()});b.type='button';b.style.top=(39.2+i*8.75)+'%';b.onpointerenter=()=>{if(sel!==i){sel=i;paint();sfx('ping')}};return b});
 paint();
 addEventListener('keydown',e=>{
@@ -48,7 +49,7 @@ addEventListener('keydown',e=>{
   if(e.code==='Escape'){eat();close()}
   else if(['ArrowDown','KeyS','ArrowUp','KeyW'].includes(e.code)){eat();const d=/Down|KeyS/.test(e.code)?1:-1;list[(i+d+list.length)%list.length].focus();sfx('ping')}
   return}
- if(['ArrowDown','KeyS','ArrowUp','KeyW'].includes(e.code)){eat();sel=(sel+(/Down|KeyS/.test(e.code)?1:5))%6;paint();sfx('ping')}
+ if(['ArrowDown','KeyS','ArrowUp','KeyW'].includes(e.code)){eat();sel=(sel+(/Down|KeyS/.test(e.code)?1:6))%7;paint();sfx('ping')}
  else if(e.code==='Enter'||e.code==='Space'||e.code==='NumpadEnter'){eat();if(!e.repeat)items[sel].click()}
 },true);
 })();

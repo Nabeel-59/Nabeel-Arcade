@@ -232,12 +232,16 @@ function widen(path) {
   f.addEventListener('load', () => f.contentWindow.focus(), { once: true });
 }
 function closeGame() { $('play').hidden = true; $('frame').src = 'about:blank'; document.body.style.overflow = ''; render(); Arcade.sync(); }
-$('back').onclick = () => { if (history.state && history.state.game) history.back(); else closeGame(); };
 addEventListener('popstate', () => { if (!$('play').hidden) { closeGame(); return; } tab = routeTab(); render(true); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('play').hidden) $('back').click(); });
 addEventListener('message', async e => {
   const d = e.data;
-  if (!d || d.arcade !== 'score' || e.source !== $('frame').contentWindow) return;
+  if (!d || e.source !== $('frame').contentWindow) return;
+  if (d.arcade === 'exit-game') {
+    if (history.state && history.state.game) history.back(); else closeGame();
+    return;
+  }
+  if (d.arcade !== 'score') return;
   const g = GAMES.find(x => x.id === d.game);
   if (!g || !DIFFS.includes(d.difficulty) || !Number.isInteger(d.score) || d.score < 0 || d.score > g.max) return;
   await Arcade.recordRun(g.id, d.difficulty, d.score);

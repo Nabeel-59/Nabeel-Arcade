@@ -61,6 +61,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
     <button id="play" class="big">Play</button>
     <div class="row"><button id="mus" class="sm" aria-pressed="true">Music: On</button><button id="snd" class="sm" aria-pressed="true">Sound: On</button></div>
     <p class="credit">Developed by Nabeel</p>
+    <button id="exitArcade" class="sm" style="width:100%;flex:none">Exit Arcade</button>
   </section>
   <section id="over" class="scr" hidden>
     <figure class="polaroid"><img id="imgOver" alt="Game over"></figure>
@@ -204,6 +205,7 @@ function paintDiff() { document.querySelectorAll('#diff button').forEach(b => b.
 document.querySelectorAll('#diff button').forEach(b => b.onclick = () => { diff = b.dataset.d; try { localStorage.setItem('dodgeboy.diff', diff); } catch (e) {} best = bestOf(diff); paintDiff(); newGame(); });
 paintDiff();
 function startGame() { $('menu').hidden = true; $('over').hidden = true; newGame(); state = 'play'; tone(500, .1, 'square', .05); musicStart(); }
+$('exitArcade').onclick = () => { if (/[?&]hub=1/.test(location.search)) parent.postMessage({ arcade: 'exit-game' }, '*'); else location.href = '../../'; };
 $('play').onclick = startGame; $('again').onclick = startGame;
 $('toMenu').onclick = () => { $('over').hidden = true; $('menu').hidden = false; state = 'menu'; musicStop(); newGame(); };
 function finish() {

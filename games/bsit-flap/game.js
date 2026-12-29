@@ -140,6 +140,7 @@ addEventListener('bsit-nick-conflict', () => {        /* a queued score was refu
   $('err').hidden = false;
   if (state !== 'menu') { state = 'menu'; show('menu'); }
 });
+$('exitArcade').onclick = () => { if (HUB) parent.postMessage({ arcade: 'exit-game' }, '*'); else location.href = '../../'; };
 $('play').onclick = begin;
 $('again').onclick = () => { audio(); hideAll(); reset(); state = 'ready'; };
 
