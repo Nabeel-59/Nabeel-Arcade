@@ -172,7 +172,7 @@ reset();menu();
  const imageUrls=Object.values(IMG).map(im=>im.src).concat(['assets/loading_bg.jpg']);
  const urls=[...new Set(files.filter(p=>p!=='index.html').map(p=>p).concat([]))];
  let finished=0,failed=[],started=false,running=false;
- const cacheName='mayhem-offline-assets-v1';
+ const cacheName='mayhem-offline-assets-v2';
  const update=()=>{const n=Math.round(finished/Math.max(1,urls.length)*100);if(bar)bar.style.width=n+'%';if(pct)pct.textContent=n+'%';if(status)status.textContent=n+'% · '+finished+'/'+urls.length+' files loaded';};
  async function loadAll(){if(running||started)return;running=true;finished=0;failed=[];update();let cache=null;try{if('caches'in window)cache=await caches.open(cacheName)}catch(e){}
   await Promise.all(urls.map(async path=>{try{const response=await fetch(path,{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);if(cache)try{await cache.put(path,response.clone())}catch(e){};if(path.match(/\\.(webp|png|jpe?g|gif|avif)$/i)){const im=new Image();im.src=path;if(im.decode)await im.decode();else await new Promise((ok,no)=>{im.onload=ok;im.onerror=no})}finished++;update()}catch(e){failed.push(path);finished++;update()}}));
