@@ -2,6 +2,8 @@
 /* NABEEL ARCADE website: Home, Leaderboard and My profile pages. */
 const APP_VERSION = '23';
 const $ = id => document.getElementById(id);
+const gameExit = document.getElementById('gameExit');
+if (gameExit) gameExit.onclick = () => closeGame();
 const GAMES = window.ARCADE_GAMES, DIFFS = ['easy', 'normal', 'hard'], DN = { easy: 'Easy', normal: 'Normal', hard: 'Hard' };
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const routeTab = () => { const h = location.hash.replace(/^#\/?/, ''); return h === 'ranks' ? 'ranks' : h === 'me' ? 'me' : 'games'; };
@@ -238,7 +240,8 @@ addEventListener('message', async e => {
   const d = e.data;
   if (!d || e.source !== $('frame').contentWindow) return;
   if (d.arcade === 'exit-game') {
-    if (history.state && history.state.game) history.back(); else closeGame();
+    closeGame();
+    if (history.state && history.state.game) history.replaceState({}, '', location.href);
     return;
   }
   if (d.arcade !== 'score') return;
@@ -267,6 +270,15 @@ addEventListener('arcade-data-updated', () => { if ($('play').hidden && $('reg')
 
 /* ---------- start ---------- */
 (async function start() {
-  try{await Arcade.initAuth();const session=await Arcade.getSession();window.__arcadeSignedIn=!!session;me=session?await Arcade.restorePlayer():null;}catch(e){me=null;}if(!me)openReg();
+  try {
+    let session = null;
+    try { await Arcade.initAuth(); session = await Arcade.getSession(); } catch (_) { session = null; }
+    window.__arcadeSignedIn = !!session;
+    if (session && navigator.onLine) {
+      try { me = await Arcade.restorePlayer(); } catch (_) { me = null; }
+    }
+    if (!me) { try { me = await Arcade.getPlayer(); } catch (_) { me = null; } }
+  } catch (_) { try { me = await Arcade.getPlayer(); } catch (_) { me = null; } }
+  if (!me) openReg(navigator.onLine ? undefined : 'Connect to the internet once to set up your Arcade profile. After that, you can play offline.');
   render(true);
 })();

@@ -139,6 +139,7 @@ document.querySelectorAll('[data-for]').forEach(x=>x.onclick=()=>$(x.dataset.for
 function pause(){if(state!=='playing')return;state='paused';$('paused').classList.remove('hidden')}
 function resume(){state='playing';$('paused').classList.add('hidden')}
 $('pause').onclick=pause;$('resume').onclick=resume;
+$('exitArcade').onclick=()=>{if(window.parent!==window&&/[?&]hub=1/.test(location.search))parent.postMessage({arcade:'exit-game'},'*');else location.href='../../'};
 document.querySelectorAll('[data-menu]').forEach(x=>x.onclick=()=>{state='ready';obstacles=[];score=0;player.y=365;player.rot=0;$('score').textContent=0;$('paused').classList.add('hidden');$('over').classList.add('hidden');$('start').classList.remove('hidden');paintMenu()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 window.addEventListener('keydown',e=>{if(e.code==='Escape'||e.code==='KeyP'){state==='paused'?resume():pause()}});
