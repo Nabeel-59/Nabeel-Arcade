@@ -1,10 +1,10 @@
 'use strict';
-// Music plays only from the MP3 files in AUDIO_MANIFEST. Sound effects use your clips, or are computer-made if none are listed.
+// Music streams from the OGG files in AUDIO_MANIFEST. Sound effects use your clips, or are computer-made if none are listed.
 // EDIT HERE to change sounds. Paths are inside assets/audio/. A list gives random variations.
 // A file that is not there is skipped: music and effects then use the built-in computer-made sound.
 const AUDIO_MANIFEST={
- music:{menu:'Deployment_Ready.mp3',m1_jungle:'Jungle_Infiltration.mp3',m2_desert:'Dune_Run.mp3',m3_factory:'Anvil_Loop.mp3',m4_fortress:'Crimson_Dusk_Assault.mp3',
-  boss_usman_heli:'Rotor_Pursuit.mp3',boss_desert:'Dune_Demon.mp3',boss_factory:'Molten_Mech_Arena.mp3',boss_finale_bug_usman:'Fortress_Breaker.mp3',epilogue_credits:'epilogue_credits.mp3'},
+ music:{menu:'Opertion Mayhem Intro Song.ogg',m1_jungle:'Operation Mayhem Jungle Raid song.ogg',m2_desert:'Operation Mayhem Sand Raid.ogg',m3_factory:'Operation Mayhem Factory Raid.ogg',m4_fortress:'Operation Mayhem Castle Besieged.ogg',
+  boss_usman_heli:'Operation Mayhem Boss Helicopter.ogg',boss_desert:'Operation Mayhem Boss Tank.ogg',boss_factory:'Operation Mayhem Boss Titan.ogg',boss_finale_bug_usman:'Operation Mayhem Boss Bug and Usman.ogg',epilogue_credits:'Operation Mayhem Ending Song.ogg'},
  // combat effects in assets/audio/. Two names in a list = random variation.
  sfx:{rifle:'gun_m16.mp3',hmg:'gun_hmg.mp3',shot:'gun_shotgun.mp3',smg:'gun_smg.mp3',flame:'gun_flame.mp3',rpg:'gun_rpg.mp3',boom:'explosion.mp3',knife:'knife_slash.mp3',reload:'reload.mp3',rotor:'boss_heli_rotor.mp3',
   alert:['soldier_alert.mp3','soldier_alert2.mp3'],hurt:['soldier_hurt.mp3','soldier_hurt2.mp3'],death:'soldier_death.mp3',whistle:'officer_whistle.mp3',surrender:['soldier_panic.mp3','soldier_panic2.mp3'],
@@ -41,8 +41,8 @@ const directAudio=(path,volume,loop=false,group='sfx')=>{const el=new Audio();el
 const directSfx=(k)=>{const files=fileSamples[k]||[].concat(AUDIO_MANIFEST.sfx[k]||[]).filter(Boolean);if(!files.length)return false;const path=files[Math.random()*files.length|0];directAudio(path,mute?0:sv,false,'sfx');return true};
 if(fileMode){for(const[k,v]of Object.entries(AUDIO_MANIFEST.sfx))fileSamples[k]=[].concat(v).filter(Boolean);for(const[k,v]of Object.entries(AUDIO_MANIFEST.voices))fileVoices[k]=v;}
 const load=(path,dec)=>fetch('assets/audio/'+path).then(x=>x.ok?x.arrayBuffer():Promise.reject()).then(x=>(dec||A).decodeAudioData(x)).catch(()=>null);
-const lines={},voiceLoads={};
-function loadSfx(){for(const[k,f]of Object.entries(AUDIO_MANIFEST.voices))voiceLoads[k]=load(f).then(b=>{if(b){level(b,.22);lines[k]=b}return b});
+const lines={};
+function loadSfx(){for(const[k,f]of Object.entries(AUDIO_MANIFEST.voices))load(f).then(b=>{if(b){level(b,.22);lines[k]=b}});
  for(const[k,v]of Object.entries(AUDIO_MANIFEST.sfx))Promise.all([].concat(v).filter(Boolean).map(f=>load(f))).then(a=>{a=a.filter(Boolean);a.forEach(b=>level(b,.22));if(a.length)samples[k]=a})}
 let duckUntil=0;
 function duck(sec=.45){duckUntil=performance.now()+sec*1000}
@@ -54,6 +54,8 @@ const env=(t,d,v,to)=>{const g=A.createGain();g.gain.setValueAtTime(.0001,t);g.g
 function tone(f,f2,d,v,type='triangle',t=A.currentTime,to=sfx){const o=A.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);o.connect(env(t,d,v,to));o.start(t);o.stop(t+d+.02)}
 function noise(d,v,type,f,f2,t=A.currentTime,to=sfx){const s=A.createBufferSource(),q=A.createBiquadFilter();s.buffer=white;s.loop=true;q.type=type;q.frequency.setValueAtTime(f,t);if(f2)q.frequency.exponentialRampToValueAtTime(f2,t+d);s.connect(q);q.connect(env(t,d,v,to));s.start(t,Math.random());s.stop(t+d+.02)}
 const chord=(fs,d,v,type,t,to)=>fs.forEach(f=>tone(f,0,d,v,type,t,to));
+// Short, soft menu-navigation cue; generated with Web Audio (no extra file needed).
+function menuClick(){if(!A)return;const t=A.currentTime;tone(740,520,.055,.12,'sine',t);tone(1040,760,.07,.08,'sine',t+.035)}
 // Gunshots are computed sample by sample: sharp crack + gritty body + low thump + moving metal, then a little room echo
 const BUF={};let verb;
 function make(sec,fn){const n=A.sampleRate*sec|0,b=A.createBuffer(1,n,A.sampleRate),d=b.getChannelData(0);let peak=0;for(let i=0;i<n;i++){d[i]=fn(i/A.sampleRate);peak=Math.max(peak,Math.abs(d[i]))}for(let i=0;i<n;i++)d[i]*=.9/(peak||1)*Math.min(1,(n-i)/400);return b}
@@ -86,9 +88,9 @@ const FX={boom(t){tone(110,25,.55,.9,'sine',t);noise(.55,.8,'lowpass',1200,80,t)
  warn(t){for(let i=0;i<3;i++){tone(330,660,.28,.3,'sawtooth',t+i*.34);tone(333,666,.28,.2,'square',t+i*.34)}}};
 const play=(n,delay=0)=>{if(fileMode){if(n==='dual')n='smg';if(delay>0){setTimeout(()=>directSfx(n),delay*1000);return}directSfx(n);return}if(!A)return;const t=A.currentTime+delay;if(n==='boom'||n==='warn')duck();const k=n==='dual'?'smg':n,l=samples[k];
  if(['alert','hurt','death','surrender'].includes(k)&&talking)return;
- if(!l){setTimeout(()=>directSfx(k),Math.max(0,delay*1000));return}
+ if(!l){if(fileSamples[k]){setTimeout(()=>directSfx(k),Math.max(0,delay*1000));return}return}
  if(['alert','hurt','death','surrender'].includes(k)){if(performance.now()<shoutEnd)return;shoutEnd=performance.now()+l[0].duration*1000}sample(k,t)};
-// music streams straight from the MP3, so it needs no decoding and also works when the game is opened from a folder
+// music streams straight from the OGG files, so it needs no decoding and also works when the game is opened from a folder
 const KEY={menu:'menu',credits:'epilogue_credits',m0:'m1_jungle',m1:'m2_desert',m2:'m3_factory',m3:'m4_fortress',b0:'boss_usman_heli',b1:'boss_desert',b2:'boss_factory',b3:'boss_finale_bug_usman'};
 const players=[];
 function music_(name,fade=.8){if(track?.name===name||(!name&&!track))return;
@@ -111,17 +113,17 @@ let p={},boss=false,was='',won=false,hurtAt=0,hitAt=0,shoutAt=0,painAt=0;
 // soldiers: one shout at a time
 function say(k,delay){const t=performance.now();if(t-said>1400){said=t;play(k,delay)}}
 // heroes and villains: lines wait their turn
-function voice_(k){if(!A||queue.length>3)return;queue.push(k);nextLine()}
+function voice_(k){if(!A||(!lines[k]&&!fileVoices[k])||queue.length>3)return;queue.push(k);nextLine()}
 function nextLine(){if(talking||!queue.length)return;const k=queue.shift(),buf=lines[k];
  if(buf){const s=A.createBufferSource();s.buffer=buf;s.connect(out(s.buffer,dlg));talking=s;s.onended=()=>{if(talking===s){talking=null;nextLine()}};s.start();return}
- const path=fileVoices[k]||AUDIO_MANIFEST.voices[k];if(!path){nextLine();return}const el=new Audio('assets/audio/'+path);el.preload='auto';el.volume=mute?0:dv;el._mayhemGroup='dialogue';directPlayers.add(el);talking=el;el.onended=()=>{if(talking===el){talking=null;directPlayers.delete(el);nextLine()}};el.onerror=()=>{directPlayers.delete(el);if(talking===el){talking=null;nextLine()}};el.play().catch(()=>{if(talking===el){talking=null;nextLine()}})}
+ const path=fileVoices[k];if(!path){nextLine();return}const el=new Audio('assets/audio/'+path);el.preload='auto';el.volume=mute?0:dv;el._mayhemGroup='dialogue';directPlayers.add(el);talking=el;el.onended=()=>{if(talking===el){talking=null;directPlayers.delete(el);nextLine()}};el.onerror=()=>{directPlayers.delete(el);if(talking===el){talking=null;nextLine()}};el.play().catch(()=>{if(talking===el){talking=null;nextLine()}})}
 function hush(){queue=[];const s=talking;talking=null;if(s?.stop)s.stop();else if(s){s.pause();s.currentTime=0;directPlayers.delete(s)}}
 function rotor(on){if(on&&!rotorSrc&&samples.rotor){const s=A.createBufferSource(),g=A.createGain();s.buffer=samples.rotor[0];s.loop=true;g.gain.setValueAtTime(0,A.currentTime);g.gain.linearRampToValueAtTime(.8,A.currentTime+.5);s.connect(g);g.connect(sfx);s.start();rotorSrc={s,g}}
  else if(!on&&rotorSrc){const{s,g}=rotorSrc,t=A.currentTime;g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.4);s.stop(t+.45);rotorSrc=null}}
 let run={};
 function voices(){if(state==='menu'){if(run.g){hush();run={}}return}
  if(run.g!==g){hush();run={g}}
- const name=['zubair','nabeel','zaka','daniyal'][hero],fight=!!(g.talked||g.confront),once=(k,v)=>{if(!run[k]){run[k]=1;voice_(v)}};
+ const name=['zubair','nabeel','zaka','daniyal'][hero],fight=!!(g.talked||g.confront),once=(k,v)=>{if(!run[k]&&lines[v]){run[k]=1;voice_(v)}};
  if(state==='play'&&g.t<600)once('start',name+'_start');
  if(fight&&g.foes.some(f=>f.boss&&!f.dead)){if(mi===0)once('villain','usman_m1_intro');if(mi===3)once('villain','usman_finale');if(name==='zubair'||name==='nabeel')once('hero',name+'_boss')}
  if(mi===0&&g.corpses?.some(k=>k.flee))once('flee','usman_m1_flee');
@@ -151,9 +153,9 @@ addEventListener('load',()=>{const ex=Vfx.explode;Vfx.explode=(...a)=>{ex(...a);
  // small cues still sent by the game's own beep()
  beep=()=>{};
  for(const id of['menu','paused']){const host=document.getElementById(id);if(!host)continue;const row=document.createElement('div');row.style.cssText='display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;font:700 12px monospace;color:#ffd34d;margin:4px';
-  const b=document.createElement('button'),label=()=>b.textContent=mute?'🔇 UNMUTE':'🔊 MUTE';b.style.cssText='padding:6px 10px;font:inherit;background:#222a18;color:inherit;border:2px solid #d9b45a;border-radius:7px';b.onclick=()=>{mute=mute?0:1;put('mayhemMute',mute);label();init();levels();b.blur()};label();row.append(b);
+  const b=document.createElement('button'),label=()=>b.textContent=mute?'🔇 UNMUTE':'🔊 MUTE';b.dataset.noMenuClick='1';b.style.cssText='padding:6px 10px;font:inherit;background:#222a18;color:inherit;border:2px solid #d9b45a;border-radius:7px';b.onclick=()=>{mute=mute?0:1;put('mayhemMute',mute);label();init();levels();b.blur()};label();row.append(b);
   for(const[name,val,set]of[['SFX',()=>sv,v=>{sv=v;put('mayhemSfx2',v)}],['MUSIC',()=>mv,v=>{mv=v;put('mayhemMusic2',v)}],['DIALOGUE',()=>dv,v=>{dv=v;put('mayhemDlg2',v)}]]){const l=document.createElement('label'),r=document.createElement('input');r.type='range';r.min=0;r.max=1;r.step=.05;r.value=val();r.style.width='90px';r.oninput=()=>{set(+r.value);init();levels();document.querySelectorAll('[data-v="'+name+'"]').forEach(x=>x.value=r.value)};r.dataset.v=name;l.append(name+' ',r);row.append(l)}
-  host.append(row)}
+  host.append(row);host.addEventListener('click',e=>{const button=e.target.closest('button');if(!button||!host.contains(button)||button.dataset.noMenuClick==='1')return;init();menuClick()})}
  // version label on the main menu: shows which copy is running and whether the sound files arrived
  const stamp=document.createElement('p'),host=document.getElementById('menu');stamp.style.cssText='position:fixed;right:8px;top:6px;z-index:50;margin:0;font:700 11px monospace;color:#7CFC9A;background:#000c;padding:3px 7px;border-radius:5px;pointer-events:none';
  document.body.append(stamp);
