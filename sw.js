@@ -1,6 +1,6 @@
 /* NABEEL ARCADE service worker: lets the whole arcade (hub + games) open without internet.
    Change VERSION every time you upload a new release, so phones drop the old cache. */
-const VERSION = 'nabeel-arcade-v43';
+const VERSION = 'nabeel-arcade-v44';
 const FILES = [
   'games/scrap-commandos/assets/g_rifle.webp', 'games/scrap-commandos/assets/g_hmg.webp', 'games/scrap-commandos/assets/g_shot.webp', 'games/scrap-commandos/assets/g_dual.webp', 'games/scrap-commandos/assets/g_flame.webp', 'games/scrap-commandos/assets/g_rpg.webp', 'games/scrap-commandos/assets/fx_m1.webp', 'games/scrap-commandos/assets/fx_m2.webp', 'games/scrap-commandos/assets/fx_m3.webp', 'games/scrap-commandos/assets/fx_tr.webp', 'games/scrap-commandos/assets/fx_bl.webp', 'games/scrap-commandos/assets/fx_rk.webp', 'games/scrap-commandos/assets/fx_e0.webp', 'games/scrap-commandos/assets/fx_e1.webp', 'games/scrap-commandos/assets/fx_e2.webp', 'games/scrap-commandos/assets/fx_e3.webp', 'games/scrap-commandos/assets/fx_e4.webp', 'games/scrap-commandos/assets/fx_jet.webp', 'games/scrap-commandos/assets/fx_sp.webp', 'games/scrap-commandos/assets/fx_db.webp', 'games/scrap-commandos/assets/card_bug.webp', 'games/scrap-commandos/assets/card_usman.webp',
   'games/scrap-commandos/controls.js', 'games/scrap-commandos/assets/bug.webp', 'games/scrap-commandos/assets/usman.webp',
@@ -291,8 +291,31 @@ self.addEventListener('fetch', e => {
     }));
     return;
   }
-  const saved = () => caches.match(req, { ignoreSearch: true }).then(h => h || caches.match('index.html'));
+  const requestUrl = new URL(req.url);
+  const saved = async () => {
+    const cache = await caches.open(VERSION);
+    const pathRequest = new Request(requestUrl.origin + requestUrl.pathname, { method: 'GET', credentials: 'same-origin' });
+    return await cache.match(pathRequest) || await caches.match(pathRequest) || await cache.match(req, { ignoreSearch: true }) || await caches.match(req, { ignoreSearch: true });
+  };
+  if (req.mode === 'navigate') {
+    e.respondWith((async () => {
+      const cachedPage = await saved();
+      try {
+        const response = await fetch(req, { cache: 'no-cache' });
+        if (response.ok) {
+          const copy = response.clone();
+          const cache = await caches.open(VERSION);
+          await cache.put(new Request(requestUrl.origin + requestUrl.pathname), copy);
+        }
+        return response;
+      } catch (_) {
+        if (cachedPage) return cachedPage;
+        return new Response('This game page is not available offline yet. Connect once and open Operation Mayhem to cache it.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+      }
+    })());
+    return;
+  }
   const net = fetch(req, { cache: 'no-cache' }).then(r => { if (r.ok) { const copy = r.clone(); caches.open(VERSION).then(c => c.put(req, copy)); } return r; });
   const slow = new Promise((_, no) => setTimeout(() => no(new Error('slow')), 4000));
-  e.respondWith(Promise.race([net, slow]).catch(() => saved().then(h => h || net)));
+  e.respondWith(Promise.race([net, slow]).catch(async () => (await saved()) || net));
 });
