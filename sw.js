@@ -1,6 +1,6 @@
 /* NABEEL ARCADE service worker: lets the whole arcade (hub + games) open without internet.
    Change VERSION every time you upload a new release, so phones drop the old cache. */
-const VERSION = 'nabeel-arcade-v41';
+const VERSION = 'nabeel-arcade-v42';
 const FILES = [
   'games/scrap-commandos/assets/g_rifle.webp', 'games/scrap-commandos/assets/g_hmg.webp', 'games/scrap-commandos/assets/g_shot.webp', 'games/scrap-commandos/assets/g_dual.webp', 'games/scrap-commandos/assets/g_flame.webp', 'games/scrap-commandos/assets/g_rpg.webp', 'games/scrap-commandos/assets/fx_m1.webp', 'games/scrap-commandos/assets/fx_m2.webp', 'games/scrap-commandos/assets/fx_m3.webp', 'games/scrap-commandos/assets/fx_tr.webp', 'games/scrap-commandos/assets/fx_bl.webp', 'games/scrap-commandos/assets/fx_rk.webp', 'games/scrap-commandos/assets/fx_e0.webp', 'games/scrap-commandos/assets/fx_e1.webp', 'games/scrap-commandos/assets/fx_e2.webp', 'games/scrap-commandos/assets/fx_e3.webp', 'games/scrap-commandos/assets/fx_e4.webp', 'games/scrap-commandos/assets/fx_jet.webp', 'games/scrap-commandos/assets/fx_sp.webp', 'games/scrap-commandos/assets/fx_db.webp', 'games/scrap-commandos/assets/card_bug.webp', 'games/scrap-commandos/assets/card_usman.webp',
   'games/scrap-commandos/controls.js', 'games/scrap-commandos/assets/bug.webp', 'games/scrap-commandos/assets/usman.webp',
