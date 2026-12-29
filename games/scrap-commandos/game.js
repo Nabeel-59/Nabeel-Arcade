@@ -177,7 +177,7 @@ reset();menu();
  async function loadAll(){if(running||started)return;running=true;finished=0;failed=[];update();let cache=null;try{if('caches'in window)cache=await caches.open(cacheName)}catch(e){}
   await Promise.all(urls.map(async path=>{try{const response=await fetch(path,{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);if(cache)try{await cache.put(path,response.clone())}catch(e){};if(path.match(/\\.(webp|png|jpe?g|gif|avif)$/i)){const im=new Image();im.src=path;if(im.decode)await im.decode();else await new Promise((ok,no)=>{im.onload=ok;im.onerror=no})}finished++;update()}catch(e){failed.push(path);finished++;update()}}));
   running=false;if(failed.length){if(status)status.textContent='Waiting for '+failed.length+' missing file(s). Connect to internet and retry.';if(bar)bar.style.background='#b83b28';return}
-  started=true;if(status)status.textContent='All game assets ready · offline copy saved';if(bar)bar.style.width='100%';if(pct)pct.textContent='100%';setTimeout(()=>{if(panel){panel.classList.add('ready');setTimeout(()=>panel.remove(),700)}requestAnimationFrame(loop)},180);
+  started=true;try{const names=await caches.keys();await Promise.all(names.filter(n=>n.startsWith('mayhem-offline-assets-')&&n!==cacheName).map(n=>caches.delete(n)))}catch(e){};if(status)status.textContent='All game assets ready · offline copy saved';if(bar)bar.style.width='100%';if(pct)pct.textContent='100%';setTimeout(()=>{if(panel){panel.classList.add('ready');setTimeout(()=>panel.remove(),700)}requestAnimationFrame(loop)},180);
  }
  window.addEventListener('online',()=>{if(!started)loadAll()});
  if(!navigator.onLine){if(status)status.textContent='Offline · checking saved game files…'}

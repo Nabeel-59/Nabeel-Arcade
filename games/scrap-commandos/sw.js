@@ -1,7 +1,7 @@
 'use strict';
 const CACHE='mayhem-offline-assets-v2';
 self.addEventListener('install',event=>{event.waitUntil(self.skipWaiting())});
-self.addEventListener('activate',event=>{event.waitUntil((async()=>{await self.clients.claim();const names=await caches.keys();await Promise.all(names.filter(n=>n.startsWith('mayhem-offline-assets-')&&n!==CACHE).map(n=>caches.delete(n)))})())});
+self.addEventListener('activate',event=>{event.waitUntil(self.clients.claim())});
 self.addEventListener('fetch',event=>{
  const request=event.request;
  if(request.method!=='GET'||new URL(request.url).origin!==self.location.origin)return;

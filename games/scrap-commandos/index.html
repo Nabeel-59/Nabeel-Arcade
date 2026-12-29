@@ -45,15 +45,15 @@ body:not(.touch):not(:has(#bar)) .pad{display:none!important}
 <div class="scr" id="paused" hidden><h2>PAUSED</h2><button class="go" id="res">RESUME</button><button id="retry">RESTART MISSION</button><button data-m></button><button data-home>MAIN MENU</button></div>
 <div class="scr" id="over" hidden><h2 id="otitle"></h2><img id="pose" alt=""><p id="otext"></p><button class="go" id="again"></button><button data-home>CHARACTER SELECT / MENU</button><p>Developed by Nabeel</p></div>
 <div id="rot">📱↻<br>Please rotate your device to landscape</div>
-<script src="scene.js?v=11"></script>
-<script src="sheets.js?v=11"></script>
-<script src="bosses.js?v=11"></script>
+<script src="scene.js?v=12"></script>
+<script src="sheets.js?v=12"></script>
+<script src="bosses.js?v=12"></script>
 
-<script src="vfx.js?v=11"></script>
-<script src="game.js?v=11"></script>
-<script src="audio.js?v=11"></script>
-<script src="credits.js?v=11"></script>
-<script src="gui.js?v=11"></script>
-<script src="dev.js?v=11"></script><script src="controls.js?v=11"></script><script src="mainmenu.js?v=11"></script><script>
+<script src="vfx.js?v=12"></script>
+<script src="game.js?v=12"></script>
+<script src="audio.js?v=12"></script>
+<script src="credits.js?v=12"></script>
+<script src="gui.js?v=12"></script>
+<script src="dev.js?v=12"></script><script src="controls.js?v=12"></script><script src="mainmenu.js?v=12"></script><script>
 (()=>{const el=document.getElementById('netstatus');const show=()=>{const online=navigator.onLine;el.textContent=online?'● ONLINE · OFFLINE COPY SAVED':'● OFFLINE MODE';el.style.color=online?'#8cff9a':'#ffc65b'};show();addEventListener('online',show);addEventListener('offline',show);if('serviceWorker'in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('./sw.js').then(reg=>{reg.update().catch(()=>{});reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='activated')show()})})}).catch(()=>{})}})();
 </script></body></html>
