@@ -1,6 +1,6 @@
 'use strict';
 /* NABEEL ARCADE website: Home, Leaderboard and My profile pages. */
-const APP_VERSION = '23';
+const APP_VERSION = '25';
 const $ = id => document.getElementById(id);
 const gameExit = document.getElementById('gameExit');
 if (gameExit) gameExit.onclick = () => closeGame();
